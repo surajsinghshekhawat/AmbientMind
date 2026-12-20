@@ -67,6 +67,35 @@ export interface BusyState {
   fullscreenApp: string | null
 }
 
+/** Screen coordinates, origin at the top-left of the main display (Quartz / Electron). */
+export interface AxRect {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+export interface AxFrame {
+  role: string
+  /** Shown on the pointer; `title` is accepted as an alias on the wire. */
+  label: string
+  frame: AxRect
+}
+
+export interface AxFramesResult {
+  app: string | null
+  bundleId: string | null
+  pid: number
+  excluded: boolean
+  axTrusted: boolean
+  /** True when a full-screen app covers a display; frames are empty. */
+  quiet?: boolean
+  windowId?: number | null
+  bounds?: AxRect | null
+  title?: string | null
+  frames: AxFrame[]
+}
+
 export interface MeCard {
   name: string
   emails: string[]
@@ -142,6 +171,10 @@ export interface HelperMethods {
     params: { excludePids?: number[]; excludeBundleIds?: string[]; maxChars?: number }
     result: FocusedContext
   }
+  'ax.frames': {
+    params: { excludePids?: number[]; excludeBundleIds?: string[]; maxFrames?: number }
+    result: AxFramesResult
+  }
   'capture.windowOCR': { params: { windowId: number }; result: OcrResult }
   'capture.displayOCR': { params: { displayId?: number }; result: OcrResult }
   'ocr.image': { params: { png: string }; result: OcrResult }
@@ -153,6 +186,7 @@ export interface HelperMethods {
   'speech.start': { params: { hints?: string[] }; result: { locale: string } }
   'speech.stop': { params: Record<string, never>; result: { text: string } }
   'speech.cancel': { params: Record<string, never>; result: { cancelled: boolean } }
+  'speech.say': { params: { text: string }; result: { spoken: boolean } }
   'calendar.events': { params: { from: string; to: string }; result: { events: AppleEvent[] } }
   'reminders.ensureList': {
     params: { title: string; id?: string | null }
@@ -165,6 +199,7 @@ export interface HelperMethods {
   'hotkey.clear': { params: { name: string }; result: { name: string } }
   'llm.status': { params: Record<string, never>; result: AppleModelStatus }
   'llm.generate': { params: AppleGenerate; result: { content: string; ms: number } }
+  'pdf.text': { params: { path: string }; result: { text: string; pages: number } }
 }
 
 export type AppleModelUnavailable =

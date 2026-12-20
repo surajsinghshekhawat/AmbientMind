@@ -286,8 +286,8 @@ export function App({ initialStep = 'welcome', applyTheme = true }: Props) {
               </Row>
               {health?.models.map((model) => (
                 <Row
-                  key={model.name}
-                  label={model.role === 'extraction' ? 'Task model' : 'Memory model'}
+                  key={`${model.role}:${model.name}`}
+                  label={model.role === 'extraction' ? 'Task model' : model.role === 'chat' ? 'Help & chat model' : 'Memory model'}
                   description={<span className="font-mono text-micro">{model.name}</span>}
                 >
                   <Pill tone={model.present ? 'ok' : 'warn'}>{model.present ? 'Ready' : 'Not downloaded'}</Pill>

@@ -9,6 +9,7 @@ import { overlayWindowOptions, prepareOverlay, shapesOverlay } from './platform'
 let overlayWindow: BrowserWindow | null = null
 /** Starts as a corner circle; click expands the task list. */
 let expanded = false
+let onCollapse: (() => void) | null = null
 let currentConfig: Config = DEFAULT_CONFIG
 /** The display the overlay lives on; it moves to the cursor's display when opened. */
 let displayId: number | null = null
@@ -131,12 +132,19 @@ export function applyOverlayConfig(config: Config) {
   reposition()
 }
 
+/** Esc on a dry-run card is handled in the renderer; collapsing the overlay also cancels. */
+export function setOnOverlayCollapse(fn: (() => void) | null) {
+  onCollapse = fn
+}
+
 export function setOverlayExpanded(next: boolean) {
+  const collapsing = expanded && !next
   if (next !== expanded) {
     expanded = next
     // Opened from the tray or a shortcut, the list belongs where you are looking.
     reposition(next)
   }
+  if (collapsing) onCollapse?.()
   applyFocus()
   overlayWindow?.webContents.send(IPC.OverlayExpandedChanged, expanded)
 }

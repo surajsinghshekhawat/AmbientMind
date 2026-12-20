@@ -1,0 +1,26 @@
+{
+  "warm": {
+    "label": "4b-warm",
+    "model": "qwen3:4b-instruct-2507-q4_K_M",
+    "wallMs": 1832,
+    "eval_count": 17,
+    "eval_duration_ns": 180506000,
+    "tok_s": 94.2,
+    "load_duration_ns": 1541811875,
+    "prompt_eval_count": 43,
+    "prompt_eval_duration_ns": 57050000,
+    "reply": "The student should promptly review the assignment details and ensure submission is scheduled for Friday."
+  },
+  "timed": {
+    "label": "4b-timed",
+    "model": "qwen3:4b-instruct-2507-q4_K_M",
+    "wallMs": 201,
+    "eval_count": 17,
+    "eval_duration_ns": 177093000,
+    "tok_s": 96,
+    "load_duration_ns": 3061416,
+    "prompt_eval_count": 43,
+    "prompt_eval_duration_ns": 12199000,
+    "reply": "The student should promptly review the assignment details and ensure submission is scheduled for Friday."
+  }
+}

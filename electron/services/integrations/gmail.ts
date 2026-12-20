@@ -11,7 +11,6 @@ const API = 'https://gmail.googleapis.com/gmail/v1/users/me'
 export interface GmailMessage extends MessageInput {
   id: string
   threadId: string
-  labels?: string[]
 }
 
 interface GmailFull {
@@ -130,7 +129,10 @@ export async function fetchMessage(id: string): Promise<{
       sentAt: header(payload, 'Date') || new Date(Number(full.internalDate ?? 0)).toISOString(),
       subject: header(payload, 'Subject'),
       body,
-      ...(full.labelIds ? { labels: full.labelIds } : {})
+      ...(full.labelIds ? { labels: full.labelIds } : {}),
+      ...(header(payload, 'Authentication-Results')
+        ? { authResults: header(payload, 'Authentication-Results') }
+        : {})
     }
   }
 }

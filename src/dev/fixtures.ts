@@ -92,6 +92,19 @@ export function sampleSuggestedTasks(now: number): Task[] {
       source: 'gmail',
       people: ['Mei'],
       confidence: 0.58
+    }),
+    makeTask({
+      title: 'Download waybill and confirm delivery',
+      status: 'suggested',
+      source: 'gmail',
+      people: ['DHL'],
+      confidence: 0.91,
+      authority: 'blocked',
+      authorityReasons: [
+        'Claims to be DHL, but the address is service@service.com',
+        'A link goes to dh1-parcel.net, not service.com'
+      ],
+      evidence: 'Please download your waybill and confirm your delivery details'
     })
   ]
 }

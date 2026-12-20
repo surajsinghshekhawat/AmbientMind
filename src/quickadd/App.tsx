@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Check, CalendarClock, Flag, Mic, MonitorUp, Repeat, Square, UserRound } from 'lucide-react'
+import { Check, CalendarClock, Clock, FileText, Flag, FolderOpen, Mic, MonitorUp, Repeat, Square, UserRound } from 'lucide-react'
 import { parseCapture } from '@shared/capture'
+import { routeVoice, voiceChip, voiceSavedLine } from '@shared/voiceIntent'
 import type { OrbLook } from '@shared/orb'
 import { describeRule } from '@shared/recurrence'
 import { cn } from '@/ui/cn'
@@ -69,6 +70,7 @@ export function App({
   /** Words heard so far, while Apple's live speech is listening. */
   const [partial, setPartial] = useState(initialPartial)
   const [holding, setHolding] = useState(initialHolding)
+  const [savedLine, setSavedLine] = useState('Added')
   const inputRef = useRef<HTMLInputElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
   const recorderRef = useRef(new PcmRecorder())
@@ -132,6 +134,7 @@ export function App({
     (keepOpen: boolean) => {
       const text = inputRef.current?.value.trim() ?? ''
       if (!text || phaseRef.current !== 'typing') return
+      setSavedLine(voiceSavedLine(routeVoice(text)))
       setPhase('saved')
       setTimeout(() => {
         window.ambient.quickAdd.submit(text, spokenRef.current ? { keepOpen, spoken: true } : { keepOpen })
@@ -302,7 +305,30 @@ export function App({
         : null
 
   const chips: ReactNode[] = []
+  const route = value.trim() ? routeVoice(value) : null
+  const intentChip = route ? voiceChip(route) : null
   if (parsed?.screen) chips.push(<Chip key="screen" icon={<MonitorUp />}>Reads your screen</Chip>)
+  if (intentChip) {
+    const icon =
+      route?.kind === 'session' ? (
+        <FolderOpen />
+      ) : route?.kind === 'screen-help' ? (
+        <MonitorUp />
+      ) : route?.kind === 'open' ? (
+        <FileText />
+      ) : route?.kind === 'command' && route.command.type === 'snooze' ? (
+        <Clock />
+      ) : route?.kind === 'command' && route.command.type === 'open-brief' ? (
+        <FileText />
+      ) : (
+        <Check />
+      )
+    chips.push(
+      <Chip key="route" icon={icon}>
+        {intentChip}
+      </Chip>
+    )
+  }
   if (parsed?.recurrence) chips.push(<Chip key="rec" icon={<Repeat />}>{describeRule(parsed.recurrence)}</Chip>)
   if (parsed?.deadlineLabel) chips.push(<Chip key="due" icon={<CalendarClock />}>{parsed.deadlineLabel}</Chip>)
   if (parsed?.priority && parsed.priority !== 'medium') {
@@ -329,7 +355,7 @@ export function App({
           </span>
           {phase === 'saved' ? (
             <p role="status" className="flex-1 animate-fade truncate text-title text-ink-2">
-              Added
+              {savedLine}
             </p>
           ) : (
             <input

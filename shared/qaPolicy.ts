@@ -69,6 +69,7 @@ export function qaRequestAllowed(request: QaRequest, live?: QaLiveGoogle): QaVer
   const path = url.pathname
   if (method === 'GET' || method === 'HEAD') {
     if (host === 'gmail.googleapis.com' && path.startsWith('/gmail/v1/')) return { allowed: true }
+    if (host === 'classroom.googleapis.com' && path.startsWith('/v1/')) return { allowed: true }
     if (host === 'www.googleapis.com' && path.startsWith('/calendar/v3/')) return { allowed: true }
     if (host === 'www.googleapis.com' && path === '/oauth2/v3/userinfo') return { allowed: true }
   }

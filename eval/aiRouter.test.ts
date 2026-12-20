@@ -6,6 +6,7 @@ import { AiUnavailableError, configureAi, fitsApple, generate, type AiCall, type
 interface FakeOllama {
   up: boolean
   chats: number
+  models: string[]
 }
 
 let ollama: FakeOllama
@@ -14,10 +15,13 @@ let restoreFetch: () => void
 
 function fakeFetch() {
   const original = globalThis.fetch
-  globalThis.fetch = (async (url: string) => {
+  globalThis.fetch = (async (url: string, init?: RequestInit) => {
     if (!ollama.up) throw new TypeError('fetch failed')
     if (String(url).endsWith('/api/tags')) return new Response(JSON.stringify({ models: [] }))
     ollama.chats++
+    if (typeof init?.body === 'string') {
+      ollama.models.push((JSON.parse(init.body) as { model?: string }).model ?? '')
+    }
     return new Response(JSON.stringify({ message: { content: '{"from":"ollama"}' } }))
   }) as typeof fetch
   return () => {
@@ -40,10 +44,15 @@ function apple(status: Partial<AppleModelStatus>, answer: () => Promise<string> 
 const REQUEST = { purpose: 'extract' as const, system: 'Extract tasks.', user: 'Please send the deck.', schema: { type: 'object' } }
 
 beforeEach(() => {
-  ollama = { up: true, chats: 0 }
+  ollama = { up: true, chats: 0, models: [] }
   calls = []
   restoreFetch = fakeFetch()
-  configureAi({ preference: 'auto', ollamaModel: 'qwen3:4b', onCall: (call) => calls.push(call) })
+  configureAi({
+    preference: 'auto',
+    ollamaModel: 'qwen3:4b',
+    ollamaChatModel: '',
+    onCall: (call) => calls.push(call)
+  })
 })
 
 afterEach(() => restoreFetch())
@@ -111,4 +120,24 @@ test('with neither engine the call says so instead of hanging', async () => {
 test('the Apple budget leaves room for the answer', () => {
   assert.equal(fitsApple('s'.repeat(3000), 'u'.repeat(3000), null, 800), true)
   assert.equal(fitsApple('s'.repeat(3000), 'u'.repeat(9000), null, 800), false)
+})
+
+test('extract and enrich stay on the extract model', async () => {
+  configureAi({ preference: 'ollama', apple: null, ollamaModel: 'qwen3:4b', ollamaChatModel: 'qwen3:8b' })
+  assert.equal((await generate(REQUEST)).model, 'qwen3:4b')
+  assert.equal((await generate({ ...REQUEST, purpose: 'enrich' })).model, 'qwen3:4b')
+  assert.deepEqual(ollama.models, ['qwen3:4b', 'qwen3:4b'])
+})
+
+test('chat and screen use the Help model when it is set', async () => {
+  configureAi({ preference: 'ollama', apple: null, ollamaModel: 'qwen3:4b', ollamaChatModel: 'qwen3:8b' })
+  assert.equal((await generate({ ...REQUEST, purpose: 'chat' })).model, 'qwen3:8b')
+  assert.equal((await generate({ ...REQUEST, purpose: 'screen' })).model, 'qwen3:8b')
+  assert.deepEqual(ollama.models, ['qwen3:8b', 'qwen3:8b'])
+})
+
+test('blank Help model uses extract for chat', async () => {
+  configureAi({ preference: 'ollama', apple: null, ollamaModel: 'qwen3:4b', ollamaChatModel: '' })
+  assert.equal((await generate({ ...REQUEST, purpose: 'chat' })).model, 'qwen3:4b')
+  assert.deepEqual(ollama.models, ['qwen3:4b'])
 })

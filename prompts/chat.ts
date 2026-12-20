@@ -10,7 +10,7 @@ export interface ChatVars {
 }
 
 export const CHAT_KINDS = ['question', 'change', 'other'] as const
-export const CHAT_ACTIONS = ['add', 'update', 'done', 'reopen', 'snooze', 'delete', 'repeat'] as const
+export const CHAT_ACTIONS = ['add', 'update', 'done', 'reopen', 'snooze', 'delete', 'repeat', 'open'] as const
 
 /**
  * One call per message: what kind of message it is, the changes to make, then
@@ -37,7 +37,7 @@ Repeating:
 {ruleDigest}
 {decisionDigest}
 First decide "kind":
-- "change": {userName} asks you to add, move, rename, finish, reopen, hide, delete or repeat something. "Remind me to…", "add…", "I need to…", "I did…", "already sorted it", "drop…" and "cancel…" are changes.
+- "change": {userName} asks you to add, move, rename, finish, reopen, hide, delete, repeat or open something. "Remind me to…", "add…", "I need to…", "I did…", "already sorted it", "drop…", "cancel…" and "open…" are changes.
 - "question": {userName} asks about the tasks. Answer from the lists above, counting only open tasks unless asked otherwise.
 - "other": anything else, like greetings, {userName}'s name (it is {userName}) or what you can do.
 Only a change has actions; otherwise "actions" is [].
@@ -50,6 +50,7 @@ Actions:
 - snooze: hide it until "when".
 - delete: remove it.
 - repeat: a weekly commitment. "when" holds the days and time in {userName}'s words, like "every Monday and Wednesday at 7am".
+- open: open a file, folder or web page. "title" is the path or URL, copied from {userName}'s words. Never invent a click, send, pay or delete.
 "task" is the existing task's title, copied exactly from the lists above. "when" copies {userName}'s own words, like "in an hour" or "tomorrow at 10am"; never work out dates yourself. Leave a field null when it doesn't apply.
 When {userName} corrects something just done ("I said in an hour"), update that task; never add it again.
 
@@ -71,6 +72,8 @@ User: I have gym every Monday and Wednesday at 7am
 {"kind":"change","actions":[{"type":"repeat","task":null,"title":"Gym","when":"every Monday and Wednesday at 7am","priority":null}],"reply":"Set up for Mondays and Wednesdays at 7."}
 User: forget the review, not doing it
 {"kind":"change","actions":[{"type":"delete","task":"Review Daniel's pull request","title":null,"when":null,"priority":null}],"reply":"Deleted it."}
+User: open https://example.com/brief.pdf
+{"kind":"change","actions":[{"type":"open","task":null,"title":"https://example.com/brief.pdf","when":null,"priority":null}],"reply":"I'll open that."}
 User: what's my name?
 {"kind":"other","actions":[],"reply":"You're {userName}."}`
 

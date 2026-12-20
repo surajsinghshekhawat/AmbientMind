@@ -1,0 +1,28 @@
+{
+  "warm": {
+    "label": "8b-warm-think-off",
+    "model": "qwen3:8b",
+    "think": false,
+    "wallMs": 3062,
+    "eval_count": 21,
+    "eval_duration_ns": 405266000,
+    "tok_s": 51.8,
+    "load_duration_ns": 2542705959,
+    "prompt_eval_count": 51,
+    "prompt_eval_duration_ns": 89277000,
+    "reply": "The student should complete and submit the DBMS assignment by Friday as requested in the professor's email."
+  },
+  "timed": {
+    "label": "8b-timed-think-off",
+    "model": "qwen3:8b",
+    "think": false,
+    "wallMs": 428,
+    "eval_count": 21,
+    "eval_duration_ns": 400233000,
+    "tok_s": 52.5,
+    "load_duration_ns": 2822208,
+    "prompt_eval_count": 51,
+    "prompt_eval_duration_ns": 20970000,
+    "reply": "The student should complete and submit the DBMS assignment by Friday as requested in the professor's email."
+  }
+}

@@ -156,6 +156,15 @@ test('the real helper handshakes and answers its methods', { skip: !existsSync(R
     const hello = await helper.request('hello', {})
     assert.equal(hello.protocol, 1)
     assert.ok(hello.features.includes('ocr'))
+    if (hello.features.includes('ax')) {
+      try {
+        const listed = await helper.request('ax.frames', {})
+        assert.equal(typeof listed.axTrusted, 'boolean')
+        assert.ok(Array.isArray(listed.frames))
+      } catch (err) {
+        assert.ok(err instanceof HelperError && (err.code === 'no_window' || err.code === 'permission_denied'), (err as Error).message)
+      }
+    }
     const perms = await helper.request('perms.status', { kinds: ['microphone', 'accessibility'] })
     assert.deepEqual(Object.keys(perms).sort(), ['accessibility', 'microphone'])
     const busy = await helper.request('system.busy', {})

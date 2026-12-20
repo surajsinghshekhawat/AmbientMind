@@ -159,6 +159,31 @@ test('suggestions from mail are shown but never acted on', async () => {
   assert.equal((await plan('wire the deposit is done', tasks)).actions[0]?.kind, 'failed')
 })
 
+test('open a URL in the message is typed, even if the model talks around it', async () => {
+  modelSays({ kind: 'other', actions: [], reply: 'Sure.' })
+  const { actions } = await plan('open https://example.com/brief.pdf')
+  assert.equal(actions.length, 1)
+  assert.equal(actions[0]?.kind, 'open_url')
+  assert.equal(actions[0]?.kind === 'open_url' && actions[0].url, 'https://example.com/brief.pdf')
+})
+
+test('open a file path is typed as open_path', async () => {
+  modelSays({
+    kind: 'change',
+    actions: [action('open', { title: '/Users/me/brief.pdf' })],
+    reply: 'Opening.'
+  })
+  const { actions } = await plan('open /Users/me/brief.pdf')
+  assert.equal(actions[0]?.kind, 'open_path')
+  assert.equal(actions[0]?.kind === 'open_path' && actions[0].path, '/Users/me/brief.pdf')
+})
+
+test('javascript links are not treated as something to open', async () => {
+  modelSays({ kind: 'other', actions: [], reply: 'No.' })
+  const { actions } = await plan('open javascript:alert(1)')
+  assert.deepEqual(actions, [])
+})
+
 test('a weekly commitment is read from the words the model copied', async () => {
   modelSays({ kind: 'change', actions: [action('repeat', { title: 'Gym', when: 'every Monday and Wednesday at 7am' })], reply: 'Set.' })
   const [rule] = (await plan('I have gym every Monday and Wednesday at 7am')).actions

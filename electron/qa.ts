@@ -58,7 +58,7 @@ export const qaLive = qaEnabled && process.env.AMBIENTMIND_QA_LIVE === '1'
 const liveCalendars = new Set<string>()
 const liveGoogle: QaLiveGoogle | undefined = qaLive ? { calendars: liveCalendars } : undefined
 
-const GOOGLE_HOSTS = new Set(['oauth2.googleapis.com', 'gmail.googleapis.com', 'www.googleapis.com'])
+const GOOGLE_HOSTS = new Set(['oauth2.googleapis.com', 'gmail.googleapis.com', 'classroom.googleapis.com', 'www.googleapis.com'])
 
 /** AMBIENTMIND_QA_GOOGLE, if it names a server on this machine. */
 function fakeGoogleBase(): string | null {

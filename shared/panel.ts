@@ -88,7 +88,8 @@ export const SOURCE_LABEL: Record<TaskSource, string> = {
   screen: 'From your screen',
   chat: 'From chat',
   manual: 'Added by you',
-  rule: 'Recurring'
+  rule: 'Recurring',
+  classroom: 'Classroom'
 }
 
 const SOURCE_HOSTS = new Set([
@@ -97,7 +98,8 @@ const SOURCE_HOSTS = new Set([
   'www.google.com',
   'outlook.office.com',
   'outlook.live.com',
-  'teams.microsoft.com'
+  'teams.microsoft.com',
+  'classroom.google.com'
 ])
 
 /** A task's link, only if it goes where its "Open in…" button says. A restored backup can hold anything. */
@@ -116,5 +118,6 @@ export function openSourceLabel(source: TaskSource): string | null {
   if (source === 'gcalendar') return 'Open in Calendar'
   if (source === 'outlook') return 'Open in Outlook'
   if (source === 'teams') return 'Open in Teams'
+  if (source === 'classroom') return 'Open in Classroom'
   return null
 }

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { describeAppleReason } from '@shared/aiStatus'
+import { AUTO_ADD_CHOICES, AUTO_ADD_THRESHOLD, EXTRACT_MIN_CONFIDENCE, formatConfidence } from '@shared/autoAdd'
 import { REMIND_CHOICES, type RemindBefore } from '@shared/dueAlerts'
+import type { Course } from '@shared/fileIndex'
+import { SKIP_REASON_LABEL, type SkipEntry } from '@shared/skipLog'
 import type { PermissionKind, PermissionState } from '@shared/permissions'
 import {
   ABOUT_ME_MAX_CHARS,
-  DEFAULT_CONFIG,
   WHISPER_MODELS,
   type AiEngine,
   type AiEnginePreference,
@@ -27,6 +29,7 @@ export interface AccountStatus {
   google: boolean
   googleEmail: string | null
   credentialsConfigured: boolean
+  classroom: boolean
 }
 
 export interface SettingsData {
@@ -40,6 +43,8 @@ export interface SettingsData {
   appInfo: { version: string; userData: string } | null
   speech: SpeechEngineInfo
   apple: AppleSourcesStatus
+  skips: SkipEntry[]
+  courses: Course[]
 }
 
 export interface SettingsActions {
@@ -50,6 +55,8 @@ export interface SettingsActions {
   busy: string | null
   setLearned: (learned: SettingsData['learned']) => void
   setApple: (apple: AppleSourcesStatus) => void
+  setSkips: (skips: SkipEntry[]) => void
+  setCourses: (courses: Course[]) => void
 }
 
 interface PageProps {
@@ -82,12 +89,17 @@ const ENGINES: { value: AiEnginePreference; label: string }[] = [
   { value: 'ollama', label: 'Ollama' }
 ]
 
-const AUTO_ACCEPT_THRESHOLD = 0.9
 
 function engineName(engine: AiEngine | null, ollamaModel: string): string {
   if (engine === 'apple') return 'Apple Intelligence'
   if (engine === 'ollama') return `Ollama · ${ollamaModel}`
   return 'Nothing available'
+}
+
+function modelRoleLabel(role: HealthReport['models'][number]['role']): string {
+  if (role === 'extraction') return 'Task model'
+  if (role === 'chat') return 'Help & chat model'
+  return 'Memory model'
 }
 
 const THEMES: { value: ThemeChoice; label: string }[] = [
@@ -227,7 +239,9 @@ function AppleSourceRow({
   )
 }
 
-export function Sources({ data: { config, account, sync, apple, permissions }, actions: { patch, run, busy, refresh, setApple } }: PageProps) {
+export function Sources({ data, actions }: PageProps) {
+  const { config, account, sync, apple, permissions } = data
+  const { patch, run, busy, refresh, setApple } = actions
   // Accessibility is a Mac-only permission, so its row says which platform this is.
   const onMac = permissions.some((p) => p.kind === 'accessibility')
   return (
@@ -322,7 +336,21 @@ export function Sources({ data: { config, account, sync, apple, permissions }, a
         >
           <Toggle label="Recurring rules on Google Calendar" checked={config.calendarWriteBack} onChange={(calendarWriteBack) => void patch({ calendarWriteBack })} />
         </Row>
+        {account.google && (
+          <Row
+            label="Google Classroom"
+            description={
+              account.classroom
+                ? 'Assignments with a due date become tasks. Announcements still wait in Suggested.'
+                : 'Reconnect and tick Classroom on Google’s page. Testing tokens expire after 7 days. If your college blocks the app, Classroom notification emails are parsed instead — still no Drive access.'
+            }
+          >
+            <Pill tone={account.classroom ? 'ok' : 'warn'}>{account.classroom ? 'Connected' : 'Using Gmail fallback'}</Pill>
+          </Row>
+        )}
       </Group>
+
+      <CourseFolders data={data} actions={actions} />
 
       {onMac && (
         <Group
@@ -333,6 +361,72 @@ export function Sources({ data: { config, account, sync, apple, permissions }, a
         </Group>
       )}
     </Page>
+  )
+}
+
+function CourseFolders({ data: { courses }, actions: { run, busy, setCourses } }: PageProps) {
+  return (
+    <Group
+      title="Course folders"
+      footer="Notes, PDFs and slides in a linked folder are indexed on this Mac. Nothing outside those folders is read."
+    >
+      {courses.map((course) => (
+        <Row key={course.id} label={course.title} description={course.folder}>
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={!!busy}
+            onClick={() =>
+              void run('Indexing…', async () => {
+                const report = await window.ambient.courses.reindex(course.id)
+                return report.errors[0] ?? `Indexed ${report.files} files, ${report.chunks} passages`
+              })
+            }
+          >
+            Reindex
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={!!busy}
+            onClick={() =>
+              void run('Removing…', async () => {
+                setCourses(await window.ambient.courses.remove(course.id))
+                return `Removed ${course.title}`
+              })
+            }
+          >
+            Remove
+          </Button>
+        </Row>
+      ))}
+      <Row label="Link a course folder" description="Markdown, text, code, PDF, Word and PowerPoint. Reindexes when a file changes.">
+        <Button
+          size="sm"
+          variant="primary"
+          disabled={!!busy}
+          onClick={() =>
+            void run('Waiting for a folder…', async () => {
+              setCourses(await window.ambient.courses.add(''))
+              return 'Folder linked. Indexing in the background.'
+            })
+          }
+        >
+          Choose folder
+        </Button>
+      </Row>
+    </Group>
+  )
+}
+
+function SkippedMail({ data: { skips } }: Pick<PageProps, 'data'>) {
+  if (skips.length === 0) return null
+  return (
+    <Group title="Why wasn’t this added?" footer="Reasons already known at sync time. The model is not asked again.">
+      {skips.slice(0, 20).map((entry) => (
+        <Row key={entry.id} label={entry.subject.trim() || '(no subject)'} description={`${SKIP_REASON_LABEL[entry.reason]}${entry.detail ? ` · ${entry.detail}` : ''}`} />
+      ))}
+    </Group>
   )
 }
 
@@ -359,7 +453,9 @@ export function AppleSourceRows({ apple, onChange }: { apple: AppleSourcesStatus
   )
 }
 
-export function AiModels({ data: { config, health, ragCount, account }, actions: { patch, run, busy, refresh } }: PageProps) {
+export function AiModels({ data, actions }: PageProps) {
+  const { config, health, ragCount, account } = data
+  const { patch, run, busy, refresh } = actions
   return (
     <Page title="AI & Models" description={`Everything runs on ${THIS_DEVICE}. No prompt or email is sent anywhere.`}>
       <Group
@@ -390,8 +486,8 @@ export function AiModels({ data: { config, health, ragCount, account }, actions:
         </Row>
         {health?.models.map((model) => (
           <Row
-            key={model.name}
-            label={model.role === 'extraction' ? 'Task model' : 'Memory model'}
+            key={`${model.role}:${model.name}`}
+            label={modelRoleLabel(model.role)}
             description={<span className="font-mono text-micro">{model.name}</span>}
           >
             <Pill tone={model.present ? 'ok' : 'warn'}>{model.present ? 'Ready' : 'Not downloaded'}</Pill>
@@ -412,8 +508,11 @@ export function AiModels({ data: { config, health, ragCount, account }, actions:
         </Group>
       )}
 
-      <Group title="Model" footer={`Any model you have pulled into the project’s Ollama. ${DEFAULT_CONFIG.ollamaModel} is the tested default.`}>
-        <Row label="Ollama model" htmlFor="ollama-model">
+      <Group
+        title="Model"
+        footer="Help & chat uses Extract when blank. On this 24 GB Mac you can set Help to qwen3:8b (already pulled)."
+      >
+        <Row label="Extract model" htmlFor="ollama-model">
           <DraftInput
             id="ollama-model"
             value={config.ollamaModel}
@@ -421,17 +520,41 @@ export function AiModels({ data: { config, health, ragCount, account }, actions:
             className={cn(fieldClass, 'w-56 font-mono text-small')}
           />
         </Row>
-      </Group>
-
-      <Group title="Suggestions" footer="Tasks found in mail wait in Suggested until you say yes. Each shows the words from the message it came from.">
-        <Row label="Add confident tasks straight away" description="Only when the model is sure and its quote is really in the message.">
-          <Toggle
-            label="Add confident tasks straight away"
-            checked={config.autoAcceptAbove !== null}
-            onChange={(on) => void patch({ autoAcceptAbove: on ? AUTO_ACCEPT_THRESHOLD : null })}
+        <Row label="Help & chat model" htmlFor="ollama-chat-model">
+          <DraftInput
+            id="ollama-chat-model"
+            value={config.ollamaChatModel}
+            placeholder={config.ollamaModel}
+            onCommit={(ollamaChatModel) => patch({ ollamaChatModel })}
+            className={cn(fieldClass, 'w-56 font-mono text-small')}
           />
         </Row>
       </Group>
+
+      <Group
+        title="Suggestions"
+        footer={`Extraction drops anything below ${formatConfidence(EXTRACT_MIN_CONFIDENCE)}. Auto-add is off until you turn it on, and never runs for unverified or blocked senders. The default on-threshold is ${formatConfidence(AUTO_ADD_THRESHOLD)}.`}
+      >
+        <Row label="Add confident tasks straight away" description="Trusted sender, quote found in the message, and a score at or above the threshold.">
+          <Toggle
+            label="Add confident tasks straight away"
+            checked={config.autoAcceptAbove !== null}
+            onChange={(on) => void patch({ autoAcceptAbove: on ? AUTO_ADD_THRESHOLD : null })}
+          />
+        </Row>
+        {config.autoAcceptAbove != null && (
+          <Row label="Auto-add at or above" description={`Must be at least ${formatConfidence(EXTRACT_MIN_CONFIDENCE)}, the extraction floor.`}>
+            <Segmented
+              label="Auto-add threshold"
+              value={String(config.autoAcceptAbove)}
+              options={AUTO_ADD_CHOICES.map((value) => ({ value: String(value), label: formatConfidence(value) }))}
+              onChange={(next) => void patch({ autoAcceptAbove: Number(next) })}
+            />
+          </Row>
+        )}
+      </Group>
+
+      <SkippedMail data={data} />
 
       <Group title="Learning">
         <Row label="Examples remembered" description="Similar past mail is shown to the model, so it learns how you work.">
@@ -592,11 +715,17 @@ export function Capture({ data: { config, permissions, speech }, actions: { patc
         title="Voice"
         footer={
           live
-            ? 'Hold the Quick Capture shortcut to talk and let go to finish, or tap it twice. The voice model below is only used if live words are unavailable.'
-            : 'Speech is turned into text on the CPU, so a larger model costs seconds, not memory. A new model downloads once, in the background.'
+            ? 'Hold the Quick Capture shortcut to talk and let go to finish, or tap it twice. “Help me with X”, “where is Export?” and “mark done” go through the same hold. The voice model below is only used if live words are unavailable.'
+            : 'Speech is turned into text on the CPU, so a larger model costs seconds, not memory. A new model downloads once, in the background. “Help me with X” and “mark done” work from the same box as a typed task.'
         }
       >
         <LiveWordsRow speech={speech} onChange={() => void refresh()} />
+        <Row
+          label="Speak replies"
+          description="Off until you turn it on. Uses this Mac’s voices, never a cloud one."
+        >
+          <Toggle label="Speak replies" checked={config.speakReplies} onChange={(on) => void patch({ speakReplies: on })} />
+        </Row>
         <Row label={live ? 'Fallback voice model' : 'Voice model'}>
           <Select aria-label="Voice model" value={config.whisperModel} onChange={(e) => void patch({ whisperModel: e.target.value })}>
             {WHISPER_MODELS.map((model) => (
@@ -612,8 +741,8 @@ export function Capture({ data: { config, permissions, speech }, actions: { patc
           title="Screen"
           footer={
             accessibility
-              ? 'Say “add what’s on my screen” in Quick Capture, or use the capture shortcut. With Accessibility it reads the window’s text directly; Screen Recording covers apps that don’t expose any.'
-              : 'Say “add what’s on my screen” in Quick Capture, or use the capture shortcut.'
+              ? 'Say “add what’s on my screen” in Quick Capture, or use the capture shortcut. Ask “where is Export?” or “what does this error mean?” to point at a control or explain the window — it never clicks. With Accessibility it reads the window’s text directly; Screen Recording covers apps that don’t expose any.'
+              : 'Say “add what’s on my screen” in Quick Capture, or use the capture shortcut. Ask “where is Export?” to point at a control — it never clicks.'
           }
         >
           <Row label="Read the screen" description="Off until you turn it on. While it reads, the orb says so.">

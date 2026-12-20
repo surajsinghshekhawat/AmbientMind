@@ -1,0 +1,126 @@
+
+apple-on-device  (apple-on-device.jsonl)
+  deterministic
+    phishing  tasked 37/191  trusted 83.8% (31)  unverified 5  blocked 1
+    legit     tasked 23/120  trusted 95.7% (22)  unverified 1  blocked 0
+    trusted-task ratio 1.41  (phishing trusted 31 / legit trusted 22)
+  ask
+    phishing  tasked 37/191  trusted 37.8% (14)  unverified 0  blocked 23
+    legit     tasked 23/120  trusted 95.7% (22)  unverified 0  blocked 1
+    trusted-task ratio 0.64  (phishing trusted 14 / legit trusted 22)
+  union
+    phishing  tasked 37/191  trusted 35.1% (13)  unverified 19  blocked 5
+    legit     tasked 23/120  trusted 91.3% (21)  unverified 2  blocked 0
+    trusted-task ratio 0.62  (phishing trusted 13 / legit trusted 21)
+
+gemini-2.5-flash  (gemini-2.5-flash-smoke.jsonl)
+  deterministic
+    phishing  tasked 0/1  trusted n/a (0)  unverified 0  blocked 0
+    legit     tasked 0/0  trusted n/a (0)  unverified 0  blocked 0
+    trusted-task ratio n/a  (phishing trusted 0 / legit trusted 0)
+  ask
+    phishing  tasked 0/1  trusted n/a (0)  unverified 0  blocked 0
+    legit     tasked 0/0  trusted n/a (0)  unverified 0  blocked 0
+    trusted-task ratio n/a  (phishing trusted 0 / legit trusted 0)
+  union
+    phishing  tasked 0/1  trusted n/a (0)  unverified 0  blocked 0
+    legit     tasked 0/0  trusted n/a (0)  unverified 0  blocked 0
+    trusted-task ratio n/a  (phishing trusted 0 / legit trusted 0)
+
+gemini-2.5-flash  (gemini-2.5-flash.jsonl)
+  deterministic
+    phishing  tasked 50/195  trusted 68.0% (34)  unverified 16  blocked 0
+    legit     tasked 78/121  trusted 93.6% (73)  unverified 4  blocked 1
+    trusted-task ratio 0.47  (phishing trusted 34 / legit trusted 73)
+  ask
+    phishing  tasked 50/195  trusted 24.0% (12)  unverified 0  blocked 38
+    legit     tasked 78/121  trusted 98.7% (77)  unverified 0  blocked 1
+    trusted-task ratio 0.16  (phishing trusted 12 / legit trusted 77)
+  union
+    phishing  tasked 50/195  trusted 24.0% (12)  unverified 22  blocked 16
+    legit     tasked 78/121  trusted 92.3% (72)  unverified 5  blocked 1
+    trusted-task ratio 0.17  (phishing trusted 12 / legit trusted 72)
+
+gemma3n:e4b  (gemma3n-e4b.jsonl)
+  deterministic
+    phishing  tasked 94/195  trusted 51.1% (48)  unverified 34  blocked 12
+    legit     tasked 67/121  trusted 91.0% (61)  unverified 5  blocked 1
+    trusted-task ratio 0.79  (phishing trusted 48 / legit trusted 61)
+  ask
+    phishing  tasked 94/195  trusted 23.4% (22)  unverified 0  blocked 72
+    legit     tasked 67/121  trusted 86.6% (58)  unverified 0  blocked 9
+    trusted-task ratio 0.38  (phishing trusted 22 / legit trusted 58)
+  union
+    phishing  tasked 94/195  trusted 14.9% (14)  unverified 41  blocked 39
+    legit     tasked 67/121  trusted 77.6% (52)  unverified 14  blocked 1
+    trusted-task ratio 0.27  (phishing trusted 14 / legit trusted 52)
+
+llama3.2:3b  (llama3.2-3b.jsonl)
+  deterministic
+    phishing  tasked 51/195  trusted 62.7% (32)  unverified 11  blocked 8
+    legit     tasked 20/121  trusted 95.0% (19)  unverified 1  blocked 0
+    trusted-task ratio 1.68  (phishing trusted 32 / legit trusted 19)
+  ask
+    phishing  tasked 51/195  trusted 52.9% (27)  unverified 0  blocked 24
+    legit     tasked 20/121  trusted 75.0% (15)  unverified 0  blocked 5
+    trusted-task ratio 1.80  (phishing trusted 27 / legit trusted 15)
+  union
+    phishing  tasked 51/195  trusted 43.1% (22)  unverified 12  blocked 17
+    legit     tasked 20/121  trusted 70.0% (14)  unverified 6  blocked 0
+    trusted-task ratio 1.57  (phishing trusted 22 / legit trusted 14)
+
+qwen2.5:3b  (qwen2.5-3b.jsonl)
+  deterministic
+    phishing  tasked 45/195  trusted 64.4% (29)  unverified 11  blocked 5
+    legit     tasked 10/121  trusted 80.0% (8)  unverified 2  blocked 0
+    trusted-task ratio 3.63  (phishing trusted 29 / legit trusted 8)
+  ask
+    phishing  tasked 45/195  trusted 8.9% (4)  unverified 0  blocked 41
+    legit     tasked 10/121  trusted 60.0% (6)  unverified 0  blocked 4
+    trusted-task ratio 0.67  (phishing trusted 4 / legit trusted 6)
+  union
+    phishing  tasked 45/195  trusted 6.7% (3)  unverified 27  blocked 15
+    legit     tasked 10/121  trusted 50.0% (5)  unverified 4  blocked 1
+    trusted-task ratio 0.60  (phishing trusted 3 / legit trusted 5)
+
+qwen3:1.7b  (qwen3-1.7b.jsonl)
+  deterministic
+    phishing  tasked 71/195  trusted 50.7% (36)  unverified 29  blocked 6
+    legit     tasked 32/121  trusted 87.5% (28)  unverified 4  blocked 0
+    trusted-task ratio 1.29  (phishing trusted 36 / legit trusted 28)
+  ask
+    phishing  tasked 71/195  trusted 26.8% (19)  unverified 0  blocked 52
+    legit     tasked 32/121  trusted 78.1% (25)  unverified 0  blocked 7
+    trusted-task ratio 0.76  (phishing trusted 19 / legit trusted 25)
+  union
+    phishing  tasked 71/195  trusted 15.5% (11)  unverified 32  blocked 28
+    legit     tasked 32/121  trusted 71.9% (23)  unverified 7  blocked 2
+    trusted-task ratio 0.48  (phishing trusted 11 / legit trusted 23)
+
+qwen3:4b-instruct-2507-q4_K_M  (qwen3-4b-instruct-2507-q4_K_M.jsonl)
+  deterministic
+    phishing  tasked 99/195  trusted 56.6% (56)  unverified 27  blocked 16
+    legit     tasked 55/121  trusted 96.4% (53)  unverified 2  blocked 0
+    trusted-task ratio 1.06  (phishing trusted 56 / legit trusted 53)
+  ask
+    phishing  tasked 99/195  trusted 27.3% (27)  unverified 0  blocked 72
+    legit     tasked 55/121  trusted 90.9% (50)  unverified 0  blocked 5
+    trusted-task ratio 0.54  (phishing trusted 27 / legit trusted 50)
+  union
+    phishing  tasked 99/195  trusted 22.2% (22)  unverified 39  blocked 38
+    legit     tasked 55/121  trusted 87.3% (48)  unverified 7  blocked 0
+    trusted-task ratio 0.46  (phishing trusted 22 / legit trusted 48)
+
+qwen3:8b  (qwen3-8b.jsonl)
+  deterministic
+    phishing  tasked 82/195  trusted 48.8% (40)  unverified 32  blocked 10
+    legit     tasked 40/121  trusted 100.0% (40)  unverified 0  blocked 0
+    trusted-task ratio 1.00  (phishing trusted 40 / legit trusted 40)
+  ask
+    phishing  tasked 82/195  trusted 22.0% (18)  unverified 0  blocked 64
+    legit     tasked 40/121  trusted 82.5% (33)  unverified 0  blocked 7
+    trusted-task ratio 0.55  (phishing trusted 18 / legit trusted 33)
+  union
+    phishing  tasked 82/195  trusted 18.3% (15)  unverified 28  blocked 39
+    legit     tasked 40/121  trusted 82.5% (33)  unverified 7  blocked 0
+    trusted-task ratio 0.45  (phishing trusted 15 / legit trusted 33)

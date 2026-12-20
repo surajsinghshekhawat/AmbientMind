@@ -84,7 +84,7 @@ function Settings({ initialSection = 'general', applyTheme = true }: Props) {
   const contentRef = useRef<HTMLDivElement>(null)
 
   const refresh = useCallback(async () => {
-    const [config, account, ragCount, health, sync, nextRules, nextSuggestions, learned, permissions, appInfo, nextShortcuts, speech, apple] =
+    const [config, account, ragCount, health, sync, nextRules, nextSuggestions, learned, permissions, appInfo, nextShortcuts, speech, apple, skips, courses] =
       await Promise.all([
         window.ambient.getConfig(),
         window.ambient.accounts.status(),
@@ -98,9 +98,11 @@ function Settings({ initialSection = 'general', applyTheme = true }: Props) {
         window.ambient.getAppInfo(),
         window.ambient.getShortcuts(),
         window.ambient.speech.engine(),
-        window.ambient.appleSources.status()
+        window.ambient.appleSources.status(),
+        window.ambient.skips(),
+        window.ambient.courses.list()
       ])
-    setData({ config, account, ragCount, health, sync, learned, permissions, appInfo, speech, apple })
+    setData({ config, account, ragCount, health, sync, learned, permissions, appInfo, speech, apple, skips, courses })
     setRules(nextRules)
     setSuggestions(nextSuggestions)
     setShortcuts(nextShortcuts)
@@ -180,7 +182,9 @@ function Settings({ initialSection = 'general', applyTheme = true }: Props) {
     run,
     busy,
     setLearned: (learned) => setData((current) => (current ? { ...current, learned } : current)),
-    setApple: (apple) => setData((current) => (current ? { ...current, apple } : current))
+    setApple: (apple) => setData((current) => (current ? { ...current, apple } : current)),
+    setSkips: (skips) => setData((current) => (current ? { ...current, skips } : current)),
+    setCourses: (courses) => setData((current) => (current ? { ...current, courses } : current))
   }
 
   const attention: Partial<Record<SectionId, boolean>> = {

@@ -213,6 +213,20 @@ describe('Settings', () => {
     expect(screen.queryByText('On this Mac')).toBeNull()
   })
 
+  it('saves Help & chat separately from extract', async () => {
+    const mock = installMockAmbient()
+    await open('ai')
+    expect(screen.getByLabelText('Extract model')).toBeTruthy()
+    expect(screen.getByText(/Help & chat uses Extract when blank/)).toBeTruthy()
+    expect(screen.getByText(/set Help to qwen3:8b/)).toBeTruthy()
+    const help = screen.getByLabelText('Help & chat model')
+    fireEvent.change(help, { target: { value: 'qwen3:8b' } })
+    fireEvent.blur(help)
+    await flush()
+    expect(mock.state.config.ollamaChatModel).toBe('qwen3:8b')
+    expect(mock.state.config.ollamaModel).toBe('qwen3:4b-instruct-2507-q4_K_M')
+  })
+
   it('shows which engine answers and switches between them', async () => {
     const mock = installMockAmbient()
     await open('ai')
@@ -241,9 +255,11 @@ describe('Settings', () => {
     await open('ai')
     const toggle = screen.getByRole('switch', { name: 'Add confident tasks straight away' })
     expect(toggle.getAttribute('aria-checked')).toBe('false')
+    expect(screen.getByText(/Extraction drops anything below 0.6/)).toBeTruthy()
     fireEvent.click(toggle)
     await flush()
     expect(mock.state.config.autoAcceptAbove).toBe(0.9)
+    expect(screen.getByRole('radiogroup', { name: 'Auto-add threshold' })).toBeTruthy()
   })
 
   it('no live words row where Apple speech is missing', async () => {

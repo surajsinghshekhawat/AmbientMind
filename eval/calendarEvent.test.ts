@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { ownCalendarNamed, ruleToEvent } from '../shared/calendarEvent'
+import { oneOffBlock, ownCalendarNamed, ruleToEvent } from '../shared/calendarEvent'
 
 // A Sunday, so "next Tuesday" is unambiguous in the assertions below.
 const FROM = new Date('2026-09-13T10:00:00')
@@ -26,6 +26,16 @@ test('times are sent as local wall-clock with a zone, never as an instant', () =
   assert.ok(event)
   assert.equal(event.start.timeZone, 'Asia/Kolkata')
   assert.ok(!event.start.dateTime.endsWith('Z'), 'must not be a UTC instant')
+})
+
+test('a session block is a timed event without recurrence', () => {
+  const start = new Date(2026, 11, 16, 10, 0, 0)
+  const event = oneOffBlock('DBMS: Read the brief', start, 45, 'Asia/Kolkata')
+  assert.equal(event.summary, 'DBMS: Read the brief')
+  assert.equal(event.start.dateTime, '2026-12-16T10:00:00')
+  assert.equal(event.end.dateTime, '2026-12-16T10:45:00')
+  assert.equal(event.start.timeZone, 'Asia/Kolkata')
+  assert.equal('recurrence' in event, false)
 })
 
 test('an event has a duration so it reads as a block', () => {

@@ -133,6 +133,9 @@ enum Methods {
     "context.focused": { params, reply in
       DispatchQueue.global(qos: .userInitiated).async { reply(Context.focused(params)) }
     },
+    "ax.frames": { params, reply in
+      DispatchQueue.global(qos: .userInitiated).async { reply(Context.frames(params)) }
+    },
     "capture.windowOCR": { params, reply in
       guard let windowId = (params["windowId"] as? NSNumber)?.uint32Value else {
         return reply(.failure(HelperError("bad_request", "windowId is required")))
@@ -155,6 +158,7 @@ enum Methods {
     "speech.start": { params, reply in LiveSpeech.start(params, reply) },
     "speech.stop": { _, reply in LiveSpeech.stop(reply) },
     "speech.cancel": { _, reply in LiveSpeech.cancel(reply) },
+    "speech.say": { params, reply in LiveSpeech.say(params, reply) },
     "calendar.events": { params, reply in eventKitQueue.async { reply(Calendars.events(params)) } },
     "reminders.ensureList": { params, reply in eventKitQueue.async { reply(Reminders.ensureList(params)) } },
     "reminders.list": { params, reply in eventKitQueue.async { Reminders.items(params, reply) } },
@@ -162,6 +166,9 @@ enum Methods {
     "reminders.delete": { params, reply in eventKitQueue.async { reply(Reminders.delete(params)) } },
     "llm.status": { _, reply in reply(.success(Language.status())) },
     "llm.generate": { params, reply in Language.generate(params, reply) },
+    "pdf.text": { params, reply in
+      DispatchQueue.global(qos: .userInitiated).async { reply(PdfText.extract(params)) }
+    },
     "hotkey.set": { params, reply in
       guard let name = params["name"] as? String,
         let keyCode = (params["keyCode"] as? NSNumber)?.uint32Value,
@@ -187,7 +194,7 @@ enum Methods {
       "responsibleApp": json(ResponsibleApp.bundleIdentifier),
       "responsiblePid": Int(ResponsibleApp.pid),
       "parentApp": json(ResponsibleApp.parentBundleIdentifier),
-      "features": ["perms", "context", "capture", "ocr", "system", "contacts", "speech", "hotkey", "eventkit", "llm"],
+      "features": ["perms", "context", "ax", "capture", "ocr", "system", "contacts", "speech", "hotkey", "eventkit", "llm", "pdf"],
     ]
   }
 }

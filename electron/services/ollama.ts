@@ -57,6 +57,8 @@ export interface ChatOptions {
   format?: unknown
   numPredict?: number
   numCtx?: number
+  /** Ollama-only. False turns off qwen3 hidden reasoning so JSON is not cut off. */
+  think?: boolean
   signal?: AbortSignal
   timeoutMs?: number
 }
@@ -72,6 +74,7 @@ export async function chat(options: ChatOptions): Promise<string> {
         { role: 'user', content: options.user }
       ],
       ...(options.format ? { format: options.format } : {}),
+      ...(options.think !== undefined ? { think: options.think } : {}),
       stream: false,
       options: {
         temperature: 0,

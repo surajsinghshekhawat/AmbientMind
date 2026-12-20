@@ -1,12 +1,22 @@
 import { describePause, isAiPaused } from '@shared/pauseAi'
 import type { Task } from '@shared/types'
 import { rejectDuplicates } from './dedup'
+import { fetchClassroomTasks, taskFromClassroomMail } from './integrations/classroom'
 import { fetchPrepTasks } from './integrations/gcalendar'
 import { fetchMessage, listRecentMessageIds, shouldSkip } from './integrations/gmail'
-import { connectedGoogleAccount, GOOGLE_SCOPES_MESSAGE, isGoogleConnected, isScopeError } from './googleAuth'
-import { shouldAutoAccept } from '@shared/evidence'
+import {
+  connectedGoogleAccount,
+  GOOGLE_SCOPES_MESSAGE,
+  hasClassroomScopes,
+  isGoogleConnected,
+  isScopeError
+} from './googleAuth'
+import { judgeAuthority } from '@shared/authority'
+import { canAutoAdd } from '@shared/autoAdd'
+import { isClassroomMail } from '@shared/classroom'
 import { AiUnavailableError, chooseEngine } from './ai'
-import { extractTasks, type ExtractedTask } from './extract'
+import { extractTasksDetailed, type ExtractedTask } from './extract'
+import { recordSkip } from './skipStore'
 import { embed, EMBED_VERSION } from './ollama'
 import {
   addTasksIgnoringDuplicates,
@@ -106,7 +116,47 @@ async function syncGmail(
     if (reason) {
       console.log(`[sync] skip "${fetched.message.subject}": ${reason}`)
       markProcessed('gmail', id, 'skipped')
+      recordSkip({
+        source: 'gmail',
+        sourceId: id,
+        subject: fetched.message.subject,
+        sender: fetched.message.sender,
+        reason: 'bulk',
+        detail: reason
+      })
       report.skipped++
+      continue
+    }
+
+    if (isClassroomMail(fetched.message)) {
+      if (hasClassroomScopes()) {
+        console.log(`[sync] skip "${fetched.message.subject}": classroom notification already imported`)
+        markProcessed('gmail', id, 'skipped')
+        recordSkip({
+          source: 'gmail',
+          sourceId: id,
+          subject: fetched.message.subject,
+          sender: fetched.message.sender,
+          reason: 'classroom_email',
+          detail: 'Classroom assignments come from the Classroom API, not this email'
+        })
+        report.skipped++
+        continue
+      }
+      const fromMail = taskFromClassroomMail({
+        id,
+        sender: fetched.message.sender,
+        subject: fetched.message.subject,
+        body: fetched.message.body,
+        sentAt: fetched.message.sentAt
+      })
+      markProcessed('gmail', id, fromMail ? 'extracted' : 'skipped', fromMail ? 1 : 0)
+      if (fromMail) {
+        candidates.push(fromMail)
+        report.extracted++
+      } else {
+        report.skipped++
+      }
       continue
     }
 
@@ -115,12 +165,13 @@ async function syncGmail(
 
     try {
       const fewShotExamples = await retrieveFewShot(fetched.message, options.embeddingModel)
-      const extracted = await extractTasks(fetched.message, {
+      const extraction = await extractTasksDetailed(fetched.message, {
         userName,
         userEmail,
         ...(options.aboutMe ? { aboutMe: options.aboutMe } : {}),
         ...(fewShotExamples ? { fewShotExamples } : {})
       })
+      const extracted = extraction.tasks
       console.log(
         `[sync] extract "${fetched.message.subject}" as ${userName}: ${extracted.length} task(s)`
       )
@@ -128,7 +179,49 @@ async function syncGmail(
       markProcessed('gmail', id, 'extracted', extracted.length)
       void rememberExtraction(fetched.message, extracted, options.embeddingModel)
 
+      if (extracted.length === 0 && extraction.skip) {
+        recordSkip({
+          source: 'gmail',
+          sourceId: id,
+          subject: fetched.message.subject,
+          sender: fetched.message.sender,
+          reason: extraction.skip.reason,
+          detail: extraction.skip.detail
+        })
+      }
+
+      const verdict = judgeAuthority({
+        sender: fetched.message.sender,
+        subject: fetched.message.subject,
+        body: fetched.message.body,
+        ...(fetched.message.labels ? { labels: fetched.message.labels } : {}),
+        ...(fetched.message.authResults ? { authResults: fetched.message.authResults } : {}),
+        ...(userEmail ? { userEmail } : {}),
+        taskTitles: extracted.map((task) => task.title)
+      })
+      if (verdict.level !== 'trusted') {
+        console.log(
+          `[sync] authority "${fetched.message.subject}": ${verdict.level} (${verdict.reasons.join('; ')})`
+        )
+      }
+      if (extracted.length > 0 && verdict.level === 'blocked') {
+        recordSkip({
+          source: 'gmail',
+          sourceId: id,
+          subject: fetched.message.subject,
+          sender: fetched.message.sender,
+          reason: 'authority_blocked',
+          detail: verdict.reasons[0] ?? 'The sender is not trusted'
+        })
+      }
+
       for (const task of extracted) {
+        const auto = canAutoAdd({
+          authority: verdict.level,
+          confidence: task.confidence,
+          verified: task.verified ?? false,
+          threshold: options.autoAcceptAbove ?? null
+        })
         candidates.push({
           title: task.title,
           deadline: task.deadline,
@@ -144,9 +237,10 @@ async function syncGmail(
           evidence: task.evidence,
           // A model's reading of someone else's mail is a suggestion until
           // the user says yes, unless they chose to trust confident ones.
-          status: shouldAutoAccept(task.confidence, task.verified ?? false, options.autoAcceptAbove ?? null)
-            ? 'pending'
-            : 'suggested'
+          // Unverified senders never skip that step.
+          status: auto ? 'pending' : 'suggested',
+          authority: verdict.level,
+          authorityReasons: verdict.reasons
         })
       }
     } catch (err) {
@@ -282,6 +376,20 @@ export async function runSync(options: SyncOptions = {}): Promise<SyncReport> {
     // Calendar import is deterministic and needs no model, so it runs even
     // when no model is available; only mail waits for one.
     const candidates = await syncCalendar(report)
+    if (hasClassroomScopes()) {
+      try {
+        const classroom = await fetchClassroomTasks({
+          ...(options.userName ? { userName: options.userName } : {}),
+          ...(options.userEmail ? { userEmail: options.userEmail } : {}),
+          ...(options.aboutMe ? { aboutMe: options.aboutMe } : {})
+        })
+        report.scanned += classroom.scanned
+        report.skipped += classroom.skipped
+        candidates.push(...classroom.tasks)
+      } catch (err) {
+        report.errors.push(named('classroom', (err as Error).message))
+      }
+    }
     if (await chooseEngine()) {
       try {
         candidates.push(...(await syncGmail(report, existing, resolved)))
@@ -314,7 +422,7 @@ export async function runSync(options: SyncOptions = {}): Promise<SyncReport> {
 }
 
 /** "calendar: Calendar 404: …" says the source twice. */
-function named(source: 'gmail' | 'calendar', message: string): string {
+function named(source: 'gmail' | 'calendar' | 'classroom', message: string): string {
   return message.toLowerCase().startsWith(source) ? message : `${source}: ${message}`
 }
 

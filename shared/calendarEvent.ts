@@ -11,7 +11,23 @@ export interface CalendarEventBody {
   description: string
   start: { dateTime: string; timeZone: string }
   end: { dateTime: string; timeZone: string }
-  recurrence: string[]
+  recurrence?: string[]
+}
+
+export function oneOffBlock(
+  title: string,
+  start: Date,
+  durationMinutes: number,
+  timeZone: string
+): Omit<CalendarEventBody, 'recurrence'> {
+  const minutes = Math.max(15, durationMinutes)
+  const end = new Date(start.getTime() + minutes * 60_000)
+  return {
+    summary: title,
+    description: 'Created by AmbientMind for a work session.',
+    start: { dateTime: wallClock(start), timeZone },
+    end: { dateTime: wallClock(end), timeZone }
+  }
 }
 
 /**

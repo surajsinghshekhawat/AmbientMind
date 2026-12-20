@@ -114,9 +114,13 @@ test('provenance round-trips through the store', () => {
     source: 'gmail',
     sourceId: 'm2:Send the deck',
     sourceUrl: 'https://mail.google.com/mail/u/0/#all/m2',
-    evidence: 'Could you send the deck by Friday?'
+    evidence: 'Could you send the deck by Friday?',
+    authority: 'unverified',
+    authorityReasons: ['First time seeing vendor@elsewhere.test']
   })
   const back = getTask(task.id)
   assert.equal(back?.sourceUrl, 'https://mail.google.com/mail/u/0/#all/m2')
   assert.equal(back?.evidence, 'Could you send the deck by Friday?')
+  assert.equal(back?.authority, 'unverified')
+  assert.deepEqual(back?.authorityReasons, ['First time seeing vendor@elsewhere.test'])
 })

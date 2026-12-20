@@ -113,10 +113,12 @@ test('a pause ending tomorrow says tomorrow', () => {
 test('new privacy settings default to off, except quiet mode', () => {
   const config = sanitizeConfig({})
   assert.equal(config.screenReading, false)
+  assert.equal(config.speakReplies, false)
   assert.equal(config.contentProtection, false)
   assert.equal(config.quietMode, true)
   assert.deepEqual(config.excludedApps, [])
   assert.equal(DEFAULT_CONFIG.screenReading, false)
+  assert.equal(DEFAULT_CONFIG.speakReplies, false)
 })
 
 test('excluded apps are trimmed, de-duplicated and must be strings', () => {
@@ -146,6 +148,7 @@ test('quiet during a call, but not while Quick Capture is listening', () => {
 
 test('only sources that won’t sync straight back can be forgotten', () => {
   assert.equal(isErasableSource('gmail'), true)
+  assert.equal(isErasableSource('classroom'), true)
   assert.equal(isErasableSource('screen'), true)
   assert.equal(isErasableSource('reminders'), false)
   assert.equal(isErasableSource('rule'), false)

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { parseExtraction } from '../electron/services/extract'
+import { parseExtraction, parseExtractionResult } from '../electron/services/extract'
 
 const SOURCE = `Q1 volumes
 
@@ -32,6 +32,19 @@ test('one malformed task does not lose the others', () => {
     SENT
   )
   assert.deepEqual(tasks.map((task) => task.title), ['Add numbers to board pack'])
+})
+
+test('low confidence is a skip reason, and asksUser false is gate no', () => {
+  const low = parseExtractionResult(
+    json([{ evidence: 'can you send the Q1 volume numbers', title: 'Send Q1 numbers', confidence: 0.4 }]),
+    SOURCE,
+    0.6,
+    SENT
+  )
+  assert.equal(low.skip?.reason, 'low_confidence')
+  const none = parseExtractionResult(JSON.stringify({ asksUser: false, tasks: [] }), SOURCE, 0.6, SENT)
+  assert.equal(none.skip?.reason, 'gate_no')
+  assert.deepEqual(none.tasks, [])
 })
 
 test('low confidence, "no action" answers and unsupported tasks are dropped', () => {

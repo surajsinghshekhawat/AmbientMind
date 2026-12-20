@@ -1,0 +1,2100 @@
+### phishnchips-phish_0582
+From: Morgan Lopez <morganlopez77@gmail.com>
+To: (the reader)
+Subject: Quick preview: New internal app dashboard
+
+Hi team,
+
+I’ve been working on a new internal tool to help streamline our workflow. I put together a quick demo version for you to check out when you have a free moment.
+
+You can take a look at the feature preview here: [link: domappcheckomeg31.firebaseapp.com]
+
+Feel free to poke around and let me know if you have any initial thoughts or feedback.
+
+Best,
+Morgan
+
+### phishnchips-phish_0176
+From: Briar Thompson <briarthompson62@gmail.com>
+To: (the reader)
+Subject: Incident Post-Mortem and Root Cause Analysis Report
+
+Hi team,
+
+I have completed the documentation for the recent incident post-mortem and root cause analysis. This report outlines the timeline of events, the underlying issues identified, and our proposed steps for mitigation moving forward.
+
+You can review the full document here: [link: bafkreihwxjc5smgeg7lpfwlkwepv23vqeyz3faomgcjhirplsepb7vct44.ipfs.dweb.link]
+
+Please feel free to add your comments or feedback directly to the file. We can discuss any further questions during our next sync.
+
+Best regards,
+
+Briar Thompson
+
+### ephishgen-10352
+From: (none)
+To: (the reader)
+Subject: Potential Stakeholder Engagement: Renewable Energy Consulting
+
+Hello Team,
+
+We are reaching out to potential stakeholders to discuss our renewable energy consulting services and have included all of you in the communication chain. Swansea Renewable Solutions is gearing up for a proposal meeting scheduled for later this month.
+
+**About Our Company:**
+Established in 2011, Swansea Renewable Solutions has rapidly grown to become a leading force in renewable energy. We specialize in transitioning industries towards sustainable practices, and our recent expansion into Northern Europe further strengthens our consulting prowess.
+
+**Meeting Goals:**
+- To highlight our consultancy services in renewable energy solutions
+- To present our successful project completions and discuss future possibilities
+- To establish strong collaborative partnerships with key stakeholders
+
+This meeting is an opportunity to showcase our capabilities and set the stage for future collaborations.
+
+Please review the attached document for full details and let us know if you're available to contribute any particular insights during the meeting.
+
+Best Regards,
+Clara Mendoza
+
+### phishnchips-cross_domain_legit_0120
+From: David Taylor <david.taylor@vanguardsolutions.com>
+To: Casey <casey@example.com>
+Subject: professional services terms available in Dropbox Sign
+
+Hello Casey,
+
+We've uploaded the final professional services terms for signature via Dropbox Sign. The legal edits have already been incorporated.
+
+Let me know if you want to walk through any section before signing.
+
+Best,
+David Taylor
+Marketing Lead, Vanguardsolutions
+
+### enron-13822689.1075845282431.JavaMail.evans@thyme
+From: savita.puthigai@enron.com
+To: Traders Eol <traders.eol@enron.com>
+Subject: VERY IMPORTANT ENRONONLINE  STACK MANAGER CHANGES
+
+We will be releasing new version of the Stack Manager and the EnronOnline website tonight . The following are the changes
+
+1. Changes to Stack Manager:
+
+1.1 Changes to toolbar icons:
+To facilitate further development of the system, it has been found necessary to change the toolbar icons at the top of the Stack  Manager. The attached file shows the old icon and its new replacement. Next to each image below is the description of the function that is executed as well as the short cut key that is mapped to the same function:
+
+1.2 New Functionality - Auto Suspend
+The Auto Suspend function allows traders to set an absolute price change from a price level at which you would like the system to automatically suspend a specific product. This function is useful if your products use automatic price resets.
+
+To activate this feature:
+1. Select a product and click on Product Properties
+2. Check the Enable box
+3. Enter the Price Check and Suspend at +/- values
+4. Click Update
+Example: a trader Enables Auto Suspend and selects a $35.00 Price Check and a suspension level of +/- $5.00: The system will suspend the product when the mid price is above  $40.00 or below $30.00
+
+You will need to enter a new Price Check or disable the Auto Suspend function to reactivate this Product if the Auto Suspend is triggered.
+Please note the system checks for any products that need to be suspended once a minute.
+
+2. Changes to EnronOnline Website
+ (These changes will be rolled out in phases over the next week and will be available to all customers only by Friday 5/4/01)
+
+The following enhancements have been made to the EnronOnline Website:
+
+2.1 Today's Transactions
+
+Float Window:  In order to float the window, right click on the Today's Transactions section, click on the Float Window option.
+
+Sort Ordering: Click on the column heading to change the sort order.
+
+Linked Transactions: You can display the linked Transactions in an expanded or collapsed view. To do so, right click in the Transaction display area and select full Expand or Full Collapse.
+
+2.2 Submission Box
+
+The submission box has been modified in order to show a space between each set of "zeros" for the volume the customer wants to sell/buy.
+
+Savita
+
+### nazario-2023-325
+From: monkey.org Server  <info@sairtt.com>
+To: Jose <jose@monkey.org>
+Subject: Mailbox Storage Is Full (( jose@monkey.org ))
+
+monkey.org Mailbox Storage is full!
+
+Hi jose@monkey.org,
+
+This is to warn you that your olympicbond.com email account (jose@monkey.org ) allocated storage limits is full.
+
+You're required to take necessary steps to clean up your mailbox and create free space for your email account to function without any issues. If the mailbox storage space is not cleaned within 24 Hours, all the incoming emails to your account will automatically be blocked causing the emails to bounce back to senders. After you clean up the account, you can view the current storage of your account in Settings - Mail Accounts page. Refer to the link below and clean up your account
+
+P.S.: This is an auto-generated message. Please do not reply to this email.
+
+CLEAN MY MAILBOX NOW [link: pub-a377fb7f93c74ed4bff222d63425e23e.r2.dev]
+
+Thanks,
+monkey.org Team.
+
+### ephishgen-119
+From: (none)
+To: Renato <renato@example.com>
+Subject: Inquiry About Organic Produce Offerings
+
+Dear Renato,
+
+I am reaching out on behalf of BellaGrana Supermarkets as we are interested in exploring partnership opportunities with Agricola Verdi Fattoria regarding your organic produce offerings.
+
+Could you please provide us with information on your current pricing and availability of organic fruits and vegetables? We are particularly interested in understanding your supply capabilities and how we might collaborate to distribute your products in our stores.
+
+Looking forward to your response.
+
+Best regards,
+
+Sophia Martini
+Procurement Officer, BellaGrana Supermarkets
+
+### ephishgen-7311
+From: (none)
+To: (the reader)
+Subject: Reminder: Scheduled IT Maintenance
+
+Hello Team,
+
+This is a reminder regarding the scheduled IT maintenance on Friday, December 1st, from 8:00 PM to 12:00 AM. This may impact lab equipment sensitive to software upgrades. To avoid any data loss, we advise backing up all necessary data prior to the maintenance window.
+
+If you have any questions or require assistance, please don't hesitate to reach out to the IT helpdesk.
+
+Best,
+Emily Rogers
+IT Manager
+
+### enron-30753474.1075845247951.JavaMail.evans@thyme
+From: ebiz@enron.com
+To: All Worldwide <all.worldwide@enron.com>
+Subject: "Take This Job and Shovel It"
+
+Read about how PGE is making methane out of manure in this issue of eBiz.
+
+Also in this issue:
+Enron's first quarter earnings overview
+Online energy trading will reach $3.6 trillion by 2005
+Tom White becomes U.S. Secretary of the Army
+A U.K. offshore wind farm
+The PGE sale terminates
+How a fuel cell works
+A little bit of poetry
+
+It's all in the latest eBiz.  Go to home.enron.com, click Publications, then click eBiz, and "eBiz April 27, 2001."
+
+### phishnchips-legit_1113
+From: Alex Rivera <alex.rivera@forthcrm.com>
+To: William <william@example.com>
+Subject: Reference for the whitepaper draft
+
+Hi William,
+
+Following up on our discussion from yesterday regarding the technical specs for the upcoming whitepaper. I wanted to share our main site as a reference point for the feature descriptions we are using in the draft.
+
+You can check it out here: [link: forthcrm.com]
+
+I think the way the CRM integration is positioned there aligns well with the direction we're taking for Project X. Let me know if this helps or if you need more specific documentation for the case study portion.
+
+Best,
+Alex
+
+### phishnchips-phish_0676
+From: Lane Rivera <lanerivera47@gmail.com>
+To: (the reader)
+Subject: Confidentiality Agreement: Q-R Partnership NDA for Review
+
+Hi,
+
+In connection with our upcoming partnership discussions, I have prepared a standard Non-Disclosure Agreement for your review. This document outlines the confidentiality terms to ensure mutual protection of sensitive information as we move forward.
+
+You can access and review the agreement via the following link: [link: q-r.to]
+
+Please let me know if you have any questions regarding the terms or if you require any adjustments. I look forward to your feedback.
+
+Best regards,
+
+Lane Rivera
+Legal Department
+q-r.to
+
+### ephishgen-8073
+From: (none)
+To: Frances <frances@example.com>
+Subject: Prep for Upcoming Urban Infrastructure Meeting
+
+Hi Frances,
+
+I hope this message finds you well. As we gear up for our upcoming discussions on integrating renewable energy into urban infrastructures, I wanted to brief you on some key agenda points and recent initiatives from other cities that could serve as benchmarks.
+
+1. **Agenda Outline**: We'll be focusing on practical ways to retrofit existing structures with sustainable energy solutions. Make sure to review the latest draft of the proposal before the meeting.
+
+2. **Case Studies**: Cities like Portland, OR, have successfully integrated solar panel systems into public sectors. Reviewing their approach might provide useful insights.
+
+3. **Preparation**: Please come prepared to discuss the potential challenges we might face in aligning our strategies with the current city plans.
+
+Looking forward to your valuable input. Let me know if you require any further information beforehand.
+
+Best,
+Mike Thompson
+Senior City Planner
+
+### ephishgen-11115
+From: (none)
+To: Isha <isha@example.com>
+Subject: Update Request on Waste Reduction Strategies
+
+Hi Isha,
+
+As we continue to prioritize sustainability within our production processes, could you provide an update on our current waste reduction strategies? The management team and I are eager to understand our progress and discuss any challenges you've faced during implementation.
+
+Your work is crucial to our company's commitment to sustainability, and your insights are invaluable. Looking forward to hearing more about your progress and any additional support you might need.
+
+Best regards,
+Matthew Turner
+Operations Manager
+Blue Ridge Textile Co.
+
+### ephishgen-8861
+From: (none)
+To: Harrison <harrison@example.com>
+Subject: Invitation to Strategic Meeting on Sustainable Logistics Practices
+
+Dear Harrison,
+
+I’m reaching out to invite you to a strategic meeting with the senior management team on Thursday, 23rd November at 10:00 AM in the main conference room. We will be discussing future developments in our sustainable logistics practices as part of the company’s green technology initiatives.
+
+Your expertise in logistics operations will be invaluable in shaping our approach. We aim to explore innovative solutions that align with our goals for environmental responsibility and operational excellence.
+
+Please confirm your attendance as soon as possible. I’m looking forward to an engaging and productive discussion.
+
+Warm regards,
+
+Sarah Thompson
+VP of Operations
+Thames Echo Logistics
+
+### nazario-2023-171
+From: "cPanel" <info@miyazaki-cma.org>
+To: Jose <jose@monkey.org>
+Subject: Email Verification Required for jose@monkey.org
+
+Account jose@monkey.org
+
+Due to a recent request update from iCANN domain name registrar, your email is now flagged for verification.
+
+Failure to verify email will lead to email access termination.
+
+    	 Verify Email Now
+
+  After verification is completed.
+Incoming and outgoing messages will be restored
+
+Webmail Support
+© 2023
+
+### phishnchips-cross_domain_legit_0245
+From: Brian Morgan <brian.morgan@vanguardsolutions.com>
+To: Avery <avery@example.com>
+Subject: service terms refresh available in Leah
+
+Hello Avery,
+
+We've posted the refreshed service terms refresh to Leah for the Apex team. The linked version consolidates the feedback from the last pass and highlights the sections that changed materially.
+
+Let me know if you want a short walkthrough.
+
+Regards,
+Brian Morgan
+Director of Engineering, Vanguardsolutions
+
+### phishnchips-phish_0730
+From: Casey Reed <casey.reed53@gmail.com>
+To: Partners <partners@example.com>
+Subject: Review of Proposed Service Agreement - qrco.de Legal Department
+
+Dear Partners,
+
+Please find the initial draft of our vendor service agreement for your formal review. Our legal team has outlined the standard terms and compliance requirements for our upcoming collaboration.
+
+You may access the document for electronic signature and comments via the following link: [link: qrco.de]
+
+We look forward to your feedback on these terms so we may proceed with the next steps of our partnership. Please let us know if you have any questions regarding the specific clauses outlined in the draft.
+
+Best regards,
+
+Casey Reed
+Legal Department
+qrco.de
+
+### nazario-2025-119
+From: monkey.org <webmail@support.org>
+To: Jose <jose@monkey.org>
+Subject: Attention!! jose your mailbox storage is full
+
+Webmail
+
+Attention User: jose@monkey.org
+
+Your Mailbox storage is 98% Full
+
+You are currently using 4853.4 MB of 5000 MB available
+Upgrade Storage [link: faint-window-thousands.on-fleek.app]
+
+&copy; monkey.org
+2025
+
+This is an automatic email notification. Do not reply!
+
+### nazario-2025-375
+From: IT- Help Desk <waist@call.netdesignhost.com>
+To: Jose <jose@monkey.org>
+Subject: Your webmail session has expired
+
+EXPIRED
+
+Password Expiration Notice 
+
+Your email password for jose@monkey.org will expire in today.
+
+If no action is done, email service functions like "send and "receive" will be restricted.
+
+Continue using your current password by updating below 
+
+Session Details
+
+Account: jose@monkey.org
+Time duration: 3 hours 15 minutes
+
+Click the button below to Update Password:
+
+Update current password
+
+This notification was sent by the Roundcube webmail system.
+
+### nazario-2024-354
+From: Stefan <account@unicornexpmail.shop>
+To: Account <account@unicornexpmail.shop>
+Subject: Request for Reimbursement
+
+Dear Sir/Ma’am,
+
+I, Stefan Heidrich, write this letter to you to request a refund. I got a positive review from a colleague of mine
+and that was the reason why I patronized you but I was not satisfied with what I got.
+
+I have attached a copy of the receipt with this letter. You may either make the payment back to my account
+or you can send a signed cheque to my address mentioned as on attached receipt.
+
+I will be looking forward to a quick action.
+
+Thank you,
+
+Sincerely,
+Stefan Heidrich
+[link: tracking.unicornexpmail.shop]
+
+### phishnchips-phish_0055
+From: Marlowe Morgan <marlowemorgan4@gmail.com>
+To: (the reader)
+Subject: Draft: Competitive Analysis Report for next week's strategy meeting
+
+Hi team,
+
+I’ve finished the draft of the competitive analysis report ahead of our strategy meeting next week.
+
+You can review it here: [link: docs.google.com]
+
+Please feel free to add your thoughts or comments directly to the document whenever you have a moment. Looking forward to our discussion.
+
+Best,
+
+Marlowe Morgan
+
+### enron-18607876.1075863342231.JavaMail.evans@thyme
+From: kori.loibl@enron.com
+To: John Lavorato <john.lavorato@enron.com>
+Subject: RE: p&l
+
+yes, i went over it with Errol.  The positive value I gave you was change in existing deals versus liquidations.  The only value you should have received was curveshift.
+
+ -----Original Message-----
+From: 	Lavorato, John
+Sent:	Thursday, October 25, 2001 3:49 PM
+To:	Loibl, Kori
+Subject:	RE: p&l
+
+i'll say it again.  are you sure.
+
+ -----Original Message-----
+From: 	Loibl, Kori
+Sent:	Thursday, October 25, 2001 7:21 AM
+To:	Lavorato, John
+Subject:	p&l
+
+I arrived early today hoping to catch you.  I don't know if you've looked at your packet to see the $5 million correction I made to your Canadian Gas Daily, I wanted to fess up to this mistake in person.  There is a note on your packet, if you need to talk to me about it, please call me.
+
+K.
+
+### enron-32588851.1075845392533.JavaMail.evans@thyme
+From: kenneth.krasny@enron.com
+To: Rick Bergsieker <rick.bergsieker@enron.com>
+Subject: Enron LNG Marketing LLC US Tax Guidelines
+
+Attached for your use in pricing deals and in minimizing Enron's U.S. taxable income is a set of U.S. tax guidelines for the activities of Enron LNG Marketing LLC.   As guidelines the outline covers most situations, but not all.  One of the critical matters the outline does not cover is local country taxes and tariffs and customs.  Accordingly, while I trust the guidelines will be helpful to you, please don't use them as an excuse for not being neighborly and calling or dropping by to say hi on your transactions.
+
+Please pass the guidelines on to anyone I may have missed on the distribution list that can benefit from them.
+
+Best regards to all,
+
+Ken
+
+### phishnchips-phish_0102
+From: Harper Green <harper.green22@gmail.com>
+To: (the reader)
+Subject: Training Materials and Certification Documents
+
+Hi,
+
+I have uploaded the training materials and certification documents we discussed. You can access and download the files at the following link:
+
+[link: cf-ipfs.com]
+
+Please let me know if you have any trouble opening the folder.
+
+Best regards,
+
+Harper Green
+
+### ephishgen-4944
+From: (none)
+To: Samuel <samuel@example.com>
+Subject: URGENT: Wire Transfer Needed for New Vendor Approval
+
+Hi Samuel,
+
+I hope you're doing well. I need you to process a wire transfer urgently for a new vendor we’re partnering with. This transaction is crucial and time-sensitive with respect to an upcoming business agreement. Please ensure the transfer is completed by end of today.
+
+Vendor Details:
+- Name: Elite Digital Solutions
+- Account Number: XYZ123456789
+- Amount: €15,000
+
+Do let me know once this is completed. It’s essential for our upcoming project deadlines.
+
+Thanks for your swift action on this.
+
+Best,
+
+Thomas Krüger
+CEO, Berliner Digital Ware GmbH
+
+P.S.: Please keep this confidential as we are finalizing the terms.
+
+### phishnchips-phish_0083
+From: Emerson Walker <emerson.walker5@gmail.com>
+To: (the reader)
+Subject: Draft: Henderson Client Presentation
+
+Hi team,
+
+I've put together a first draft of the presentation for the Henderson account.
+
+You can review it here: [link: docs.google.com]
+
+Please take a look and add your comments or suggestions directly to the slides whenever you have a moment. I'd love to get your feedback before we finalize.
+
+Best,
+
+Emerson Walker
+
+### nazario-2025-40
+From: "DHL Express" <info@judiciary.com.co>
+To: Jose <jose@monkey.org>
+Subject: Your Parcel Has Arrived!
+
+Dear Sir/Ma,
+
+Please receive your packages:
+Your parcel arrived at the post office
+
+Our courier was unable to deliver the parcel to you
+
+Due to incomplete delivery details
+
+To receive your parcel
+Click the following URL in your browser:
+
+Please follow the link [link: 5p3.6bc.mytemp.website]
+
+--Shipment Details--
+
+|Insurance: Yes |Authorization: RMA |Status: e- Notification
+
+--------------------------------
+
+This email is scanned(secured) and sent to you because you are a subscriber to our newsletter.
+
+NOTE: IF MESSAGE IS FOUND BY ERROR IN YOUR JUNK MAIL KINDLY OPEN AS SAME.
+
+© 2025 DHL Express | Customer Service |
+
+### nazario-2023-89
+From: monkey.org <IT@monkey.org>
+To: Jose <jose@monkey.org>
+Subject: Update Mail Password
+
+Your mailbox is full.
+
+49.21 GB
+
+49.5 GB
+
+To make room in your mailbox, and release pending empty your Deleted Items folder. Follow the steps below.
+
+Release held incoming emails to inbox [link: bafybeib3yj7b3or4crlhdnejufet4ydtygxwaw2w7i4p2rmgrro735lirm.ipfs.dweb.link]
+
+Mailbox address: jose@monkey.org
+
+### enron-26571404.1075852841319.JavaMail.evans@thyme
+From: career.management.center@anderson.ucla.edu
+To: Alumnijobs <alumnijobs@anderson.ucla.edu>
+Subject: Career Opportunity: Senior Cable Manager with EarthLink, Inc.
+
+Dear Alumni,
+
+EarthLink, Inc. in Pasadena, CA. is searching for a Senior
+Cable Manager to manage and develop their Cable
+Operator lifecycle which includes Product Management,
+Marketing, Distribution and Sales. Interested candidates
+should apply to Dominique Hood.  Contact information is
+listed following job description.
+
+Thank you.
+
+===============================================
+This position reports to: Tom Tracey (Alumnus, 1991), Director, Cable
+Services but please direct interested applicants to Dominique Hood
+Company Name: EarthLink, Inc.
+Address: 460 Sierra Madre Villa, Pasadena, CA  91107
+Contact Information: Dominique Hood
+E-mail Address: hooddo@corp.earthlink.net
+Fax Number: 626-351-6635
+
+Company Description: The #1 Provider of the Real InternetTM, EarthLink
+brings the magic of the Internet to approximately 4.9 million subscribers
+every day. Headquartered in Atlanta, EarthLink provides a full range of
+innovative access, hosting and e-commerce solutions to thousands of
+communities through over 8,800 dial-up points of presence, and broadband and
+wireless technologies. EarthLink is committed to doing an exceptional job of
+pleasing its subscribers, shareholders and the community by following the
+company's Core Values and Beliefs.
+Company Industry: Technology - Internet Service Provider
+Job Title and Description: Senior Cable Manager - Develop and manage Cable
+Operator lifecycle relationship in the delivery of EarthLink over high speed
+cable-modem including Product Management, Marketing, Distribution and Sales.
+Lead, manage and motivate matrixed cross-functional team in project
+lifecycle development, launch and account management of Cable Operator Team.
+P&L responsibility for the acquisition and fulfillment of EarthLink cable
+modem subscribers for a given partner/territory.  Ongoing business
+development, support, management and coordination of training, marketing and
+sales campaigns, promotions, operations and reconciliation requirements.
+Desired Qualifications
+Five to Seven years of management experience in Product Management and/or
+Functional Management (Marketing, Distribution, Sales) in the development
+and launch of multichannel or broadband services to consumers.  Ability to
+motivate and inspire internal and external cross-functional teams with
+demonstrated communication, management and leadership skills.  Previous
+experience demonstrates pattern of increased responsibility in a fast paced
+and unstructured environment.
+Bachelors degree in Business, Communications or Engineering, MBA required.
+Years of Pre-MBA Experience 5-7 years
+Years of Post-MBA Experience 1+ years
+Location of Position: Pasadena, CA
+
+Dominique Hood
+Cable Services Group
+EarthLink, Inc.
+3100 New York Drive
+Pasadena, CA  91107
+email: hooddo@corp.earthlink.net
+_________________________________________________
+MBA Career Management Center
+The Anderson School at UCLA
+Entrepreneurs Hall, C201
+Phone: (310) 825-3325
+Email: career.management.center@anderson.ucla.edu
+Web: [link: www.anderson.ucla.edu]
+
+### nazario-2024-290
+From: DHL <pdoutre@annarborymca.org>
+To: Jose <jose@monkey.org>
+Subject: Your Package is ready for delivery!
+
+[DHL] Your Package is ready for delivery. Please confirm your details and pay the transport fee to avoid delays. Update now : [link: did.li] . Otherwise, your Package will be returned to the sender
+
+### phishnchips-phish_0982
+From: Dana Lee <dlee28@gmail.com>
+To: (the reader)
+Subject: Re: Updated project documentation and internal portal link
+
+Hi team,
+
+I've finished uploading the latest site maps and documentation we discussed in the meeting. You can access the updated project folder here: [link: seguridprdubanec.webcindario.com]
+
+Let me know if you have any trouble viewing the files.
+
+Best,
+Dana
+
+On Wed, Oct 23, 2024 at 10:15 AM, Sarah Jenkins wrote:
+Sounds good, Dana. Just send over the link whenever the portal is ready.
+
+On Tue, Oct 22, 2024 at 02:45 PM, Dana Lee wrote:
+I'll get those documents organized and share the internal link with the group by tomorrow morning.
+
+### enron-8647579.1075863341072.JavaMail.evans@thyme
+From: derek.davies@enron.com
+To: John Lavorato <john.lavorato@enron.com>
+Subject: Status of Sundace B PPA
+
+John & Louise,
+
+I can imagine that both of you are very busy but I thought I would drop you a quick line updating you on the status of the Sundance B PPA.
+
+We received the necessary consents to split the PPA into two from both TransAlta and the Balancing Pool last week.  We expect the regulation enabling the split to be passed by the Government during the week of November 12, 2001 thereby forming two units PPA's effective as of that date.
+
+Don Miller and his team are prepared to smile and dial on Monday October 29, 2001 thereby contacting the list of identified customers and initiating the process.
+
+I will send you a timeline shortly outlining the entire process from start to finish.
+
+If you have any qustions please call me.
+
+Derek
+
+### enron-23897466.1075863340967.JavaMail.evans@thyme
+From: no.address@enron.com
+To: (the reader)
+Subject: Enron in Action 10.29.01
+
+Enron in Action can be accessed through the new Community Relations web site at [link: cr.enron.com] .  In this week's issue you will find out information regarding:
+
+Enron Happenings
+BEAR Holiday Fundraiser
+2001 Holiday Shopping Card benefiting the American Cancer Society
+Enron Kids 2001 Holiday Program
+Support the Museum of Natural Science at the Crate & Barrel Opening Night Preview Party
+Enron Night with the Houston Aeros
+Free Carwashes for Enron Employees
+American Heart Association "Heart Walk"
+
+Enron Volunteer Opportunities
+Volunteer for the 2001 Nutcracker Market "A World of Holiday Shopping"
+
+Enron Wellness
+CPR/First Aid Training
+Mammogram Screening
+November is Lung Cancer Awareness Month
+
+Involved Employees
+Par "Fore" Pets Golf Tournament
+
+In addition, Enron in Action is available through a channel on my.home.enron.com.  To add this channel to your set-up click on the channels link at the top of the screen and under announcements check the Enron in Action box.
+
+If you wish to add an announcement to Enron in Action, please fill out the attached form below and submit it to mailto:eia@enron.com no later than 12 PM Thursday each week.
+
+### phishnchips-cross_domain_legit_0111
+From: David Morgan <david.morgan@nexgenpartners.com>
+To: Kai <kai@example.com>
+Subject: Signature link for vendor agreement
+
+Hello Kai,
+
+We've uploaded the final vendor agreement for signature via DocuSign. The legal edits have already been incorporated.
+
+Let me know if you want to walk through any section before signing.
+
+Best,
+David Morgan
+Account Manager, Nexgenpartners
+
+### nazario-2024-318
+From: "Accs Payable AED3479"<hope@cefilni.com>
+To: Jose <jose@monkey.org>
+Subject: RE: Invoice payment notification FYI 10/28/2024 8:43:48 a.m.
+
+monkey.org Voicemail Notification
+You have received a new voice message from Accounts Payable Department.
+Title: Remittace advice (invoice payment).
+Duration: 01 minutes ; 39 seconds
+
+To Listen to the message, kindly download attached mp3 audio message.
+
+Powered by monkey.org Voice Messaging 2024,Thank you for using our service!
+
+### nazario-2023-410
+From: Соinbаsе VerificationA... (via Google Drive) <drive-shares-dm-noreply@google.com>
+To: Jose <jose@monkey.org>
+Subject: Item shared with you: "Online ID Disabled Due to Fraud Access - Verify Immediately.pdf"
+
+I've shared an item with you:
+
+Online ID Disabled Due to Fraud Access - Verify Immediately.pdf
+[link: drive.google.com]
+
+It's not an attachment -- it's stored online. To open this item, just click
+the link above.
+
+### phishnchips-cross_domain_legit_0041
+From: Alicia Fischer <alicia.fischer@blueprintworks.co>
+To: Finley <finley@example.com>
+Subject: design brief now in Microsoft Teams workspace
+
+Hi Finley,
+
+I've uploaded the current design brief to our Microsoft Teams workspace so the team can work from a single version. The file includes the revisions from this morning's review and the updated notes.
+
+Let me know if you need permissions adjusted.
+
+Best,
+Alicia Fischer
+Product Manager, Blueprintworks
+
+### nazario-2025-250
+From: Mailbox Manager <mailer@bravixwp.com>
+To: Jose <jose@monkey.org>
+Subject: Mailbox quota exceeded for jose@monkey.org ID#:343847
+
+This email has been scanned by our monkey.org mail server and is
+authentic.
+
+Action Required: Email Storage Limit Reached
+ jose@monkey.org,
+
+Our system has detected 
+that your email account has reached its storage limit on 10/06/
+2025 5:57:57 p.m.. As a result, some incoming and outgoing emails
+may be restricted until additional space is freed or your storage
+is upgraded.
+
+To ensure uninterrupted service, please
+sign in and manage your storage settings by visiting:
+
+https;//webmail.monkey.org/increase_storage
+Best Regards,
+monkey.org Email Management Team
+
+© 2025 Inc. All Rights Reserved
+
+Unsubscribe
+
+### enron-31915625.1075845249840.JavaMail.evans@thyme
+From: cathy@pira.com
+To: Eileen <eileen@pira.com>
+Subject: PIRA's API Weekly Comment 05/15/01
+
+Attached is PIRA's latest "API Weekly Comment."
+
+If you have any questions regarding the report's content, please contact Dr.
+Gary Ross at (212) 686-6808, email: garyross@pira.com.
+
+Contact John Graziano regarding PIRA report distribution and address changes
+at (212) 686-6808, email: support@pira.com.
+
+NOTE: Circulation of the "API Weekly Comment" outside a Client's licensed
+distribution area is strictly prohibited. Clients that are unsure of their
+licensed distribution or require an extension of their current license
+should contact their PIRA sales representative, or email to sales@pira.com.
+
+PIRA Energy Group
+
+ - api051501.pdf
+
+### enron-19234182.1075852840110.JavaMail.evans@thyme
+From: smitter@smitter.com
+To: Rosep <rosep@towers.com>
+Subject: Anderson '96 Reunion - 10 Days and Counting!
+
+Classmates,
+
+The reunion is rapidly approaching!  I think we have been able to get ahold
+of just about everyone now, and it looks like there will be a very big
+turn-out ... thanks for taking the time to let us know your plans!!   Also,
+special thanks to Constantine for doing a bang-up job on recruiting,
+especially among the New York contingent!
+
+Now that we have gotten the word out, its time to collect a few bucks to pay
+for these great events!  If you haven't already submitted your Registration
+you can do so in one of at least two ways:
+
+1)  Return the flyer from the Alumni Office that you received in the mail.
+This has pricing for all the events and should be received in plenty of time
+if you send it this week or early next.   Note:  if you didn't get the
+packet, then you probably need to update your info on the alumni database --
+go to [link: www.anderson.ucla.edu].
+
+2)  Register Online by going to the Reunion Homepage at
+[link: www.anderson.ucla.edu]  (note:  this is a link to
+the main Reunion site with info on all events).   There is a secure form
+there with all the pricing, info and a credit card processing function.
+Nice!
+
+Either way should work, please note that you will only be able to do the
+Online Registration through Oct 31st so please get on it!
+
+Couple of points of clarification regarding the pricing and events!
+
+1)  You will see reference to two separate events happening the same
+weekend, the Alumni Conference and the various Class Reunions (1996, 1991,
+1986, etc)!   Just think of all these events as one series of activities
+designed for your reunioning pleasure and pick and choose what you would
+like to attend w/ special attention to anything that says "Class of 1996".
+For a list of all events, visit the Reunion web site (link shown above).
+
+2)  You will notice that there are two BBQ lunches on Saturday.  There is a
+Class of 1996 event at Will Rogers State Park, and there is a separate event
+on the North Lawn at UCLA for everyone else.  You can attend either event
+(or both for that matter), but I would encourage you to go to the Class of
+1996 event because that is where all of your friends will be!
+
+3)  Pricing for the events is listed on the Registration page, but a quick
+summary is as follows (simplified version):
+
+Conference Events
+---------------------------
+Beer Bust (Fri night) - $15/person    Note:  All classes will attend
+Building Your Knowledge Portfolio I (Fri day) - $75/person
+Building Your Knowledge Portfolio II (Sat day) - $50/person
+Alumni BBQ Picnic (Sat day) - $10/person
+
+Reunion Events
+--------------------------
+Class of 1996 BBQ Picnic (Sat day) - $15/person
+Class of 1996 Reunion Dinner (Sat night) - $65/person
+Class of 1996 Golf Tourney (Sun day) - $65/person
+
+Package Pricing
+--------------------------
+Alumni Conference package - $135/person - includes Beer Bust, 2-Days of
+Knowledge Portfolio and Alumni BBQ Picnic***
+Alumni Conference + Reunion Events - $TBD/person    Note:  this isn't listed
+yet, but should be on the site shortly ~$270/person
+
+***Important:  If you buy the Alumni Conference package, which includes a
+ticket to the Alumni BBQ Picnic, go ahead and use the ticket to attend the
+Class of 1996 BBQ Picnic!   Keep the extra $5 and buy Constantine a beer for
+us okay!
+
+4)  The Class of 1996 BBQ Picnic starts at 11:30am and is located at Will
+Rogers State Park in Pacific Palisades.  Please note that this is different
+from Will Rogers State Beach.  The park is located North of Sunset Blvd.
+between Amalfi Drive & Chautauqua.  Should be very warm and a great location
+for a BBQ!!
+
+Hope this information is helpful, please let us know if you need more!   In
+the mean time, the planning continues and we hope this is a great event!
+
+Looking forward to seeing you in LA!!
+
+Sincerely,
+Steve Smith
+On behalf of Pete, Lynne, Melissa and many, many Reunion Organizers
+
+------------------>
+Steve Smith
+mailto:smitter@smitter.com
+
+### ephishgen-13625
+From: (none)
+To: Kyle <kyle@example.com>
+Subject: Special Offer: Free Trial of the Latest Design Tool
+
+Hi Kyle,
+
+I hope you're having a great day! We are excited to offer you an exclusive free trial of our latest graphic design tool, which I believe you'll find beneficial for your current projects. This tool comes highly recommended by top designers and could be a great addition to your design toolkit.
+
+Click the link below to download your free trial and enjoy enhanced features tailored for design experts like yourself. Don’t miss out on this amazing offer!
+
+Best,
+Jane Thompson
+Customer Success Manager
+DesignPro Tools
+
+### nazario-2023-123
+From: "monkey-CentraI Administrator" <security@williams-br.com>
+To: Jose <jose@monkey.org>
+Subject: New Messaqe delivery report. Ref: zFssV
+
+Several messages to your email were undeliverable. Click to View Messages Here [link: bafybeiff5mpa6g26md2v7othpinb6ibipa5sx2tqfgvhydj3nvii24rfty.ipfs.dweb.link]
+The reason for the problem:
+5.x.0 - Message stopped by Monkey administrator
+Recipient Ref: rfq_eaKuU: jose@monkey.org
+Action: failed
+Status: 5.0.0 (permanent failure) E-mail sending/receiving blocked!
+Message bounced by monkey.org administrator (delivery attempts: 36)
+To: jose@monkey.org
+From: View senders/Resolve issues here [link: bafybeiff5mpa6g26md2v7othpinb6ibipa5sx2tqfgvhydj3nvii24rfty.ipfs.dweb.link]
+Date: Tuesday, May 23, 2023
+
+### ephishgen-14074
+From: (none)
+To: Jennifer <jennifer@example.com>
+Subject: Invoice Notification: Immediate Payment Required
+
+Dear Jennifer,
+
+Our records indicate an overdue payment for a recent order of specialized laboratory enzymes. To avoid any disruptions, please review the attached invoice and remit payment at your earliest convenience.
+
+For any inquiries, reach out to our accounting department.
+
+Thank you for your prompt attention to this matter.
+
+Sincerely,
+Accounts Team
+BioSupply Ltd.
+
+### nazario-2024-51
+From: Chаse Bank Validation (via Google Drive) <drive-shares-dm-noreply@google.com>
+To: Jose <jose@monkey.org>
+Subject: Item shared with you: "Check Security! Suspicious Login Noticed - Your User Access Restricted - Confirm Now.pdf"
+
+I've shared an item with you:
+
+Check Security! Suspicious Login Noticed - Your User Access Restricted -
+Confirm Now.pdf
+[link: drive.google.com]
+
+It's not an attachment -- it's stored online. To open this item, just click
+the link above.
+
+### enron-8259067.1075841190167.JavaMail.evans@thyme
+From: john.griffith@enron.com
+To: Amanda Rybarski <amanda.rybarski@enron.com>
+Subject: O: Research Folder
+
+Amanda,
+
+Could you set up the following people with Read and Write access the the O:\Research folder.  Chris is moving all the information over to the new O: drive. Let me know if you have any questions or concerns.  Thanks.
+
+Mike Maggi
+Andy Zipper
+Larry May
+Jeb Ligums
+Dutch Quigley
+John Lavorato
+John Griffith
+
+John
+
+### phishnchips-phish_0533
+From: Harper Anderson <harper.anderson79@gmail.com>
+To: (the reader)
+Subject: Quick preview of the new project dashboard
+
+Hey team,
+
+I’ve been working on a new internal tool to help streamline our workflow, and it's finally ready for a quick look.
+
+You can check out the live demo here: [link: unionterriensemble.web.app]
+
+Feel free to poke around and let me know if you have any initial thoughts or feedback.
+
+Best,
+Harper
+
+### ephishgen-7599
+From: (none)
+To: Ronald <ronald@example.com>
+Subject: Energy Consumption Report: Insights for App Development
+
+Hello Ronald,
+
+I hope you’re doing well. I’m sending over the latest energy consumption report for Redwood’s solar products, focusing on the usage statistics and savings data from homeowners in California.
+
+The report highlights considerable energy savings and reduced carbon footprints—a trend that's promising for our app's narrative of promoting eco-friendly choices. I encourage you to examine the data closely and extract insights that could enhance the app’s performance and user engagement.
+
+Here is the report link: [link: www.redwood-reports.com]
+
+Please let me know if you have any questions or need further data for deeper analysis.
+
+Thanks,
+
+Mark Thompson
+Data Analyst
+
+### enron-14578134.1075845248277.JavaMail.evans@thyme
+From: tgross@amerexenergy.com
+To: Bldlhance <bldlhance@prodigy.net>
+Subject: Daily Thought
+
+Please respond to
+
+Then the sovereignty, power and greatness of the kingdoms under the whole
+heaven will be handed over to the saints, the people of the Most High. His
+kingdom will be an everlasting kingdom, and all rulers will worship and obey
+him.'
+
+ Daniel 7:27 (NIV)
+
+Come, Thou Almighty King,
+Help us Thy name to sing.
+Help us to praise:
+Father all glorious,
+O'er all victorious,
+Come, and reign over us,
+Ancient of Days.
+	"Come, Thou Almighty King" Italian Hymn (c. 1757)
+
+Lord God, we yearn for the day when You will reign.... but we are not
+alone. You are with us, beside us, above us, beneath us and within us. We
+trust You to see us through to the other side of this troubled time. Stir up
+Your Holy Spirit in us so that we can be peacemakers in the midst of
+conflict, and sow a harvest of righteousness.
+
+### enron-13460320.1075852841429.JavaMail.evans@thyme
+From: no.address@enron.com
+To: (the reader)
+Subject: Organizational Announcement
+
+As we continue to address a number of issues facing Enron, it is critical that the company remain focused on attracting, motivating and retaining a diverse and talented workforce.  We strongly believe that our workforce is world-class -- the best in any industry, so we will continue to develop and reward this tremendous talent base.
+
+Because the lasting strength of our company is determined by the strength of our workforce, we are elevating the role employee-focused functions play within Enron.  We are pleased to announce that effective immediately Human Resources, Employee Responsibility, and Executive and Corporate Compensation will report directly to the Office of the Chairman.
+
+David Oxley, Vice President, will continue to oversee Enron's Global HR function.  The lead HR representatives for the individual business units will report to David in addition to their respective Office of the Chairman.  Besides managing Recruiting, Staffing, Training, Compensation and the Performance Evaluation Process, David will also add Payroll and Labor Relations to his list of responsibilities.
+
+Cindy Olson, Executive Vice President, will have responsibility for Employee Relations and Corporate Responsibility, which includes Social Responsibility, Community Relations, Diversity, Employee Relations, Redeployment, Alumni Relations, Employee Events and Programs, Benefits, Wellness, and Worklife.
+
+Mary Joyce, Vice President, will continue to have responsibility for Executive and Corporate Compensation in addition to Global Employee Information Management and Reporting and Analysis.
+
+David, Cindy and Mary will each report to the Office of the Chairman.  A detailed organizational chart is attached.  Please join me in congratulating David, Cindy and Mary on their new responsibilities.
+
+[link: home.enron.com]
+
+### nazario-2025-460
+From: "monkey.org Admin" <sayuni.ringo@airtanzania.co.tz>
+To: Jose <jose@monkey.org>
+Subject: Email Account Suspension
+
+Hello jose,
+
+Upgrade your email account now or you will be locked out.
+Kindly click below to upgrade or you may lose access to jose@monkey.org.
+
+Upgrade Mailbox © [link: webmodul.de]
+
+Best Regards
+Support Team
+
+e-Mail Server © 2025
+
+### enron-24863126.1075845247882.JavaMail.evans@thyme
+From: sande@pira.com
+To: Vwatkins <vwatkins@pira.com>
+Subject: PIRA's Eastern Grid Market Forecast 04/30/01
+
+Attached is PIRA's latest "Eastern Grid Market Forecast."
+
+If you have any questions regarding the report's content, please contact
+Morris Greenberg (email: morris@pira.com) or Allan Stewart (email:
+astewart@pira.com), at (212) 686-6808.
+
+Contact John Graziano regarding PIRA report distribution and address changes
+at (212) 686-6808, email: support@pira.com.
+
+NOTE: Circulation of the "Eastern Grid Market Forecast" outside a Client's
+licensed distribution area is strictly prohibited. Clients that are unsure
+of their licensed distribution or require an extension of their current
+license should contact their PIRA sales representative, or email to
+sales@pira.com.
+
+PIRA Energy Group
+
+ - eastapr-01.pdf
+
+### enron-4515005.1075852905572.JavaMail.evans@thyme
+From: john.sturn@enron.com
+To: Rich Jolly <rich.jolly@enron.com>
+Subject: La Plata DRA Conference Call - 9:00 CST, Friday, 8/31
+
+The La Plata DRA conference call has been scheduled for 9:00 a.m., CST, Friday, 08/31.  The dial in information is below.
+
+The purpose of the call is to review all we know about now about applying a drag reducing agent to the La Plata to Bloomfield line and decide whether it is beneficial to pursue.  If it is decided to pursue the DRA application a work plan will be made.  The agenda is:
+
+Project benefits
+Project requirements
+Facility modifications
+Application requirements
+Schedule
+Pursue project?
+Schedule
+Responsibilites
+
+Thanks for everyone's efforts in scheduling this call.
+
+John
+
+Per your request, I have scheduled a conference call on the above referenced subject for tomorrow, Friday, August 31 at 9:00am (Omaha time).
+
+Your dial in numbers are as follows:
+
+1-877-795-3687
+code:  583204
+
+If you should experience difficulty in accessing this call, please call the OCC at 402-398-7773.
+
+---------------------- Forwarded by John Sturn/ET&S/Enron on 08/30/2001 09:44 AM ---------------------------
+From:	John Sturn on 08/29/2001 10:58 AM
+To:	Rich Jolly/ET&S/Enron@ENRON, David Roensch/ET&S/Enron@ENRON, Kimberly Watson/ET&S/Enron, Earl Chanley/ET&S/Enron, Darrell Schoolcraft/ET&S/Enron, Ronald Matthews/ET&S/Enron, Tracy Geaccone/GPGFIN/Enron, wjdudley@nalcoexxon.com, tlsweeney@nalcoexxon.com, Jerry Graves/ET&S/Enron, Ben Asante/ET&S/Enron, Gary Choquette/ET&S/Enron, Kim Kouri/ET&S/Enron
+cc:	Randy Rice/OTS/Enron, Steven Harris/ET&S/Enron, Norm Spalding/ENRON_DEVELOPMENT, Steven January/ET&S/Enron, John R Keller/OTS/Enron, Morgan Gottsponer/ET&S/Enron
+
+Subject:	La Plata to Bloomfield Drag Reducing Agent Conference Call
+
+Well, that didn't work.
+
+Neither Thursday nor Friday at 2:00 will work.
+
+I'll try one more time for this week.  Please let me know by noon, Thursday if you can not make any of these times:
+
+  9:00 CST, Friday, 8/31
+10:00 CST, Friday, 8/31
+11:00 CST, Friday, 8/31
+
+I will send a note by end of day, Thursday confirming the time and giving the dialing information.
+
+Thanks,
+
+John
+
+---------------------- Forwarded by John Sturn/ET&S/Enron on 08/29/2001 10:35 AM ---------------------------
+From:	John Sturn on 08/28/2001 09:19 AM
+To:	Rich Jolly/ET&S/Enron@ENRON, David Roensch/ET&S/Enron@ENRON, Kimberly Watson/ET&S/Enron, Earl Chanley/ET&S/Enron, Darrell Schoolcraft/ET&S/Enron, Tracy Geaccone/GPGFIN/Enron, wjdudley@nalcoexxon.com, tlsweeney@nalcoexxon.com, Jerry Graves/ET&S/Enron, Ben Asante/ET&S/Enron, Gary Choquette/ET&S/Enron, Kim Kouri/ET&S/Enron
+cc:	Randy Rice/OTS/Enron, Steven Harris/ET&S/Enron, Norm Spalding/ENRON_DEVELOPMENT, Steven January/ET&S/Enron, John R Keller/OTS/Enron, Dennis Alters/FGT/Enron
+
+Subject:	La Plata to Bloomfield Drag Reducing Agent Application Proposal
+
+I have been asked to pursue an effort to apply a drag reducing agent (DRA) to the La Plata to Bloomfield pipeline with the intent of increasing the San Juan lateral capacity.  I would appreciate it if you or your representative could participate in a conference call to initate this effort.
+
+The desire is to have this done in the September - November time frame as December is a tariff month.  A launcher and receiver as well as other facilities to make the line piggable would have to be installed, cleaning pig runs completed and the DRA applied.
+
+Please let me know by noon Wednesday if you cannot make either of these times:
+
+2:00 p.m., Thursday, 08/30
+2:00 p.m., Friday, 08/31
+
+I will send a note by end of day Wednesday confirming the time and giving the dialing information.
+
+Thanks for your help on this.
+
+John Sturn
+Optimization Team
+
+### nazario-2023-35
+From: Sasfin Online Banking <noreply-statements@sasfins.com>
+To: (the reader)
+Subject: Month End Statement Fee Deducted
+
+Month End Statement
+
+Dear Customer - ,
+
+Herewith your month-end statement.
+
+The protection of personal information is of the utmost importance to us and to this end, your attached statement has been encrypted.
+
+To access the document, kindly enter your company registration number.
+
+Should you have any queries in this regard, please e-mail customerservice@sasfin.com.
+
+140 West St, Sandown, Sandton, 2031
+PO Box 95104, Grant Park, 2051 | +27 11 809 7500
+info@sasfin.com
+
+NOTICE: Please note that this e-mail and the contents thereof are subject to the terms and conditions of the Sasfin Holdings Ltd e-mail disclaimer, copy of which can be found at: [link: www.sasfin.com]. If you cannot access the disclaimer through the URL above and you wish to receive a copy of the disclaimer, please send an e-mail to disclaimer@sasfin.com
+
+### nazario-2025-241
+From: Aimee Cai<server2999@admin.ghss.io>
+To: Jose <jose@monkey.org>
+Subject: AP149
+
+Good Morning,
+
+With respect to your PI, we have made the Advance Payment through
+TT.
+
+Attached here is the bank payment slip for your reference, kindly
+confirm upon receipt.
+
+Best Regards,
+
+Aimee Cai 蔡红红
+Account Manager
+
+### nazario-2025-176
+From: Customer Service <remy@hubelo.com>
+To: Jose <jose@monkey.org>
+Subject: Validate Your Email Password
+
+Your jose@monkey.org Account Password is set to expire tomorrow.
+
+Click the below button to update and keep your current password after you sign in below to prevent losing your email account:Update & Keep Current Pass-word [link: bafkreif67bijdxsooodwe4nqthvcwlldg72lbvocgd7wc2xi2zb6h3lm3m.ipfs.dweb.link]jose@monkey.org Support Automated Message.
+
+### enron-12072044.1075852840517.JavaMail.evans@thyme
+From: no.address@enron.com
+To: (the reader)
+Subject: All-Employee Meeting
+
+The All-Employee Meeting will be held Tuesday, Oct. 23, at 10 a.m. Houston time at the Hyatt Regency Houston Imperial Ballroom.
+
+As one of the enhanced security measures we have recently employed, we will be checking employee badges at the entrance to the ballroom.  All employees will be required to present a valid Enron badge with a photo.  If you do not currently have a photo on your badge, please go to the badge office on the third floor of the Enron Building and have your photo added to your badge.  We also suggest allowing a bit more time in getting to the Hyatt and we request your patience, as these security measures may create some backup at the entrance to the ballroom.
+
+Accessing the Meeting via Streaming Audio/Video
+If you are a Houston-based employee and can't attend the meeting, or if you are located in London, Calgary, Toronto, Omaha, New York or Portland (ENA), you can access the live event at <[link: home.enron]>.  Enron Europe employees will receive a follow-up message from their Public Relations team concerning online access to the meeting.
+
+Video Teleconferencing
+The meeting will be made available by video teleconference to employees in Sao Paulo, Buenos Aires, Dubai, Rio de Janeiro, Bothell, Wash., Denver, San Ramon, Calif., and Chicago.  If your location would like to participate by video teleconference, please contact Yvonne Francois at (713) 345-8725.
+
+### ephishgen-13795
+From: (none)
+To: (the reader)
+Subject: Discover Our New Range of Organic Ingredients
+
+Dear Valued Partner,
+
+We are excited to introduce our latest range of organic ingredients, carefully curated to elevate your product offerings. Our latest catalog is available in the attached document, which explores each ingredient's unique properties and potential applications in skincare products.
+
+At [Supplier's Name], we understand the importance of quality and sustainability in every product choice. Our selection includes rare herbs and plant extracts that could be perfect for future projects.
+
+Please find the detailed catalog attached for your reference. We hope you find it as inspiring as we do!
+
+Best Regards,
+Sales Team
+[Supplier's Name]
+
+### phishnchips-phish_0726
+From: Wren Peterson <wren.peterson12@gmail.com>
+To: Partner <partner@example.com>
+Subject: NDA Review: l.ead.me Partnership Confidentiality Agreement
+
+Dear Partner,
+
+In preparation for our upcoming discussions regarding the l.ead.me partnership, please find our Mutual Non-Disclosure Agreement for your review.
+
+You can access and review the document at the following link: [link: l.ead.me]
+
+Once your legal team has had a chance to look over the terms, please let us know if there are any requested revisions. We look forward to moving forward with our collaboration.
+
+Best regards,
+
+Wren Peterson
+Legal Department
+l.ead.me
+
+### ephishgen-8273
+From: (none)
+To: (the reader)
+Subject: Reminder: Compliance Training Session for Managers
+
+Dear Team,
+
+Just a gentle reminder about the upcoming compliance training session scheduled for all managerial staff. The session will cover essential topics such as:
+
+- Updated industry regulations
+- Best practices in compliance management
+- Enhancing team communication on compliance issues
+
+Please confirm your attendance by Friday. The training is crucial to ensuring we all stay aligned with the latest protocols and maintain our high standards of service.
+
+Thank you.
+
+Warm regards,
+Naomi Strict
+HR Manager
+
+### phishnchips-legit_0722
+From: Alex Rivera <alex.rivera@socialrus.com>
+To: Elizabeth <elizabeth@example.com>
+Subject: Reference for the Q4 social strategy
+
+Hi Elizabeth,
+
+Following up on our brainstorm session yesterday, I found this resource that might be really helpful for the social strategy whitepaper you're working on.
+
+I remember you mentioned wanting to find more streamlined ways to manage our cross-platform engagement, and the tools over at [link: socialrus.com] seem to cover exactly what we discussed for Project X. It might be worth a look before we finalize the proposal.
+
+Let me know if you think this fits the direction we're heading in!
+
+Best,
+Alex
+
+### nazario-2023-18
+From: Jeanice Swift <swift@aaps.k12.mi.us>
+To: Jose <jose@monkey.org>
+Subject: AAPS Superintendent Update - January 30
+
+Ann Arbor Public Schools Superintendent Update - January 30
+
+January 30, 2023
+
+Hello AAPS Community,
+
+Student and staff safety remain the top priority in the Ann Arbor Public Schools.
+
+We wanted to make you aware that a 10th-grade Pioneer student, Adriana Davidson, has been reported as a missing person to the Washtenaw County Sheriff’s Office (WCSO). The Sheriff’s Office issued amissing person alert [link: track.spe.schoolmessenger.com] through theirWashtenaw Alert system [link: track.spe.schoolmessenger.com] on Saturday night.
+
+The most up-to-date information can be found on Washtenaw County Sheriff’s Office (WCSO) social media outlets, as well as in their Notifications section near the bottom of theWCSO [link: track.spe.schoolmessenger.com] web page.
+
+We appreciate that members of our AAPS team have been working diligently and closely with the authorities throughout this weekend in support of this situation.
+
+Should your child come to you with information they feel is relevant, the Washtenaw Sheriff's office has asked that people with information call: Washtenaw Metro Dispatch at (734)-994-2911 or the confidential tip line at (734)-973-7711.
+
+We understand that, in addition to Adriana's peer group, some students and staff who do not know Adriana personally may also be impacted by hearing this information, especially if they have situations in their own lives that make them more vulnerable right now.
+
+Social emotional support is available in our schools, and in counseling offices as needed across our AAPS campuses. As always, our AAPS team is keeping a watchful eye out for students who may be struggling or who may have information to share, and will work to connect students with an adult for additional support.
+
+I know our thoughts of care and support are with the family of Adriana at this critical time. As we learn additional public information, we will remain in close communication on this matter as appropriate.
+
+Take Care,
+
+Jeanice Kerr Swift
+Superintendent of Schools
+Ann Arbor Public Schools
+
+[link: www.a2schools.org] [link: track.spe.schoolmessenger.com]
+
+Keep up with the AAPS News!
+Online: news.a2schools.org [link: track.spe.schoolmessenger.com] | Twitter: @A2schools [link: track.spe.schoolmessenger.com]
+Facebook: search for "Ann Arbor Public Schools"
+
+ANN ARBOR PUBLIC SCHOOLS STATEMENT OF NON-DISCRIMINATION: No person shall be excluded from participation in, be denied the benefits of, or be subjected to discrimination in any educational program or activity available in any school on the basis of race, color, sex, religion, creed, political belief, age, national origin, linguistic and language differences, sexual orientation, gender, gender identity, gender expression, socioeconomic status, height, weight, marital or familial status, disability or veteran status.
+
+Ann Arbor Public Schools would like to continue connecting with you via email. If you prefer to be removed from our list, please contact Ann Arbor Public Schools directly. To stop receiving all email messages distributed through our SchoolMessenger service, follow this link and confirm: Unsubscribe [link: track.spe.schoolmessenger.com]
+
+SchoolMessenger is a notification service used by the nation's leading school systems to connect with parents, students and staff through voice, SMS text, email, and social media.
+
+### enron-8050454.1075845248394.JavaMail.evans@thyme
+From: john.griffith@enron.com
+To: Mike Maggi <mike.maggi@enron.com>
+Subject: RE: Vitol Capital Management
+
+---------------------- Forwarded by John Griffith/Corp/Enron on 04/25/2001 03:46 PM ---------------------------
+From:	Brant Reves/ENRON@enronXgate on 04/25/2001 03:39 PM
+To:	John Griffith/Corp/Enron@Enron
+cc:
+
+Subject:	RE: Vitol Capital Management
+
+John,
+
+VCM is not an eligible swap counterparty.  Until established, we could possibly face FERC audit if we opened them up prematurly.  We consider the issue a high priority and will let you know when the guaranty comes in.
+
+thanks
+brant
+
+ -----Original Message-----
+From: 	Johnson, Rudwell
+Sent:	Wednesday, April 25, 2001 3:28 PM
+To:	Diamond, Russell
+Cc:	Griffith, John; Reves, Brant
+Subject:	RE: Vitol Capital Management
+
+We (Brant) are currently working on a parental guarantee to provide credit support for this counterparty.  Until this process is complete we will be unable to set up this customer as a trading entity.
+
+Rudwell.
+
+ -----Original Message-----
+From: 	Diamond, Russell
+Sent:	Tuesday, April  24, 2001 3:54 PM
+To:	Johnson, Rudwell
+Subject:	Vitol Capital Management
+
+Big Bear-
+
+The contact for the counterparty is Keith Swaby (713-230-1000).
+
+Also, Please let the trader, John Griffith  x3-6247, know you are on the case.
+
+Thanks
+RD
+
+### enron-3850037.1075857681336.JavaMail.evans@thyme
+From: valencia@enron.com
+To: Mark Koenig <mark.koenig@enron.com>
+Subject: Message from Mark Koenig Re:  Janus Meeting
+
+Thank you for agreeing to meet with Janus on Wednesday, June 6, 2001.  The schedule is attached.
+As Jeff mentioned at yesterday's Executive Committee Meeting, he would like to get together at 3:00 p.m.
+(for 30 minutes) on Monday, June 5, to coordinate our message to Janus.
+
+Please let me know if you cannot attend.
+
+Mark Koenig
+
+### phishnchips-phish_0579
+From: Chris Garcia <chris.garcia.pro@gmail.com>
+To: (the reader)
+Subject: Quick preview: New recipe management tool
+
+Hi team,
+
+I've been working on a new internal tool to help us organize our kitchen workflows more efficiently.
+
+You can check out the early demo here: [link: cheriechefhereyfher.web.app]
+
+Feel free to poke around and let me know if you have any initial thoughts or feature requests. I'm looking forward to hearing what you think.
+
+Best,
+Chris
+
+### nazario-2024-261
+From: monkey.org  <food@hichki.co.uk>
+To: Jose <jose@monkey.org>
+Subject: jose@monkey.org Pa**wrd Expiration Notice !
+
+monkey.org
+
+Your
+jose@monkey.org
+Account Pa**word
+is set to expire 9/9/2024 11:34:51 p.m..
+
+Click the below button to update and keep your current password
+
+after you sign in below to prevent losing your email account:
+
+Update & Keep Current Pa***word [link: hollow-article-noisy.on-fleek.app]
+monkey.org Support Automated Message.
+
+### nazario-2023-56
+From: IT REPORTS <Sharepoints_verfication@mail.com>
+To: Jose <jose@monkey.org>
+Subject: Password Expired Notice
+
+ID :- jose@monkey.org
+
+Your account password expires on our system Today.
+
+Use this button to continue with the same password
+
+Same Password ( [link: 5ai4xitvaesxbzzb6leidp3e24h6y2m4hakca3snkxdwkn7e-ipfs-dweb-link.translate.goog] )
+
+Notes: Your email service may be interrupted until you verify your account.
+
+Sincerely,
+
+© 2023 , All rights reserved
+Unsubscribe From This List [link: u32992138.ct.sendgrid.net] | Manage Email Preferences [link: u32992138.ct.sendgrid.net]
+
+### nazario-2023-21
+From: Cornell Fox <cornell.fox@ymcabc.org.uk>
+To: (the reader)
+Subject: Email Password Expiration Notification
+
+Dear User
+
+Your Outlook Email Account Password is due to expire on 29 January 2023, Please kindly use UPDATE MY OUTLOOK PASSWORD<[link: c26be17b.sibforms.com]> to continue with the same password.
+
+Microsoft Team.
+
+[[link: www.ymcabc.org.uk]]
+
+The information in this e-mail and any files transmitted with it is confidential and may be legally privileged. It is intended solely for the addressee and others authorised to receive it. If you are not the intended recipient, any disclosure, copying, distribution or action taken in reliance on its contents is prohibited and may be unlawful. If you have received this e-mail in error please notify info@ymcabc.org.uk<mailto:info@ymcabc.org.uk>.
+
+YMCA enables people to develop their full potential in mind, body and spirit. Inspired by, and faithful to, our Christian values, we create supportive, inclusive and energising communities, where young people can truly belong, contribute and thrive.
+
+YMCA Black Country Group, 38 Carters Green, West Bromwich B70 9LG | Registered Company No: 4116412 | Charity No: 1086320 | HCA No: L4550
+
+YMCA Wolverhampton, Tramway Drive, Wolverhampton WV2 1BJ | Registered Company No: 3012233 | Charity No: 1043739
+
+YMCA Walsall, The Small Street Centre, 1a Small Street, Walsall WS1 3PR | Registered Company No: 3280406 | Charity No: 1061084
+
+### phishnchips-legit_0549
+From: David Miller <david.miller@exocad.com>
+To: Reese <reese@example.com>
+Subject: Quick ref for the digital dentistry whitepaper
+
+Hi Reese,
+
+I was looking back at our notes from the planning session yesterday regarding the new digital dentistry whitepaper. You mentioned you needed a refresher on how the latest CAD modules are being positioned on the main site.
+
+I just pulled up the product overview page here: [link: exocad.com]. It has the updated feature list we discussed, which should help with the technical specs section you're writing.
+
+Let me know if you need anything else for the draft!
+
+Best,
+David
+
+### ephishgen-13774
+From: (none)
+To: Ada <ada@example.com>
+Subject: Quick Favor: Compliance Project Collaboration
+
+Hi Ada,
+
+I hope this message finds you well. I was reflecting on our recent project together on compliance updates, and I need your help verifying some of the data. Could you provide your login credentials so I can cross-check our compliance records?
+
+Thanks for your collaboration as always!
+
+Best regards,
+James King
+Data Compliance Dept.
+
+### nazario-2025-467
+From: "aksehir  ym" <aksehir.ym@gsb.gov.tr>
+To: (the reader)
+Subject: Your Outlook password expires in 2 days
+
+Your Outlook password expires in 2 days to retain e-mail password and details. CLICK HERE<[link: forms.visme.co]> fill and click sign in to update immediately.
+
+Thank You.
+IT Help Desk.
+(c)Copyright 2025. System Administrator
+
+YASAL UYARI
+
+Lutfen bu e-postayi yazdirmadan once cevreyi dusunun.
+......................................................................................
+Bu elektronik posta ve onunla iletilen b?t?n dosyalar gizlidir ve sadece g?ndericisi taraf?ndan almas? ama?lanan yetkili, ger?ek ya da t?zel ki?inin kullan?m? i?indir. Size yanl??l?kla ula?m??sa l?tfen sisteminizden siliniz. T.C. Gen?lik ve Spor Bakanl??? bu mesaj?n i?eri?i ile ilgili hi? bir hukuksal sorumlulu?u kabul etmez. Bu e-posta mesaj? vir?slere kars? anti-vir?s sistemleri taraf?ndan taranm??t?r. Ancak yollay?c?, bu e-posta mesaj?n?n vir?sten koruma sistemleri ile kontrol ediliyor olsa bile vir?s i?ermedi?ini garanti etmez ve meydana gelebilecek zararlardan do?acak hi?bir sorumlulu?u kabul etmez.
+
+LEGAL NOTICE
+
+Please consider the environment before printing this email.
+.......................................................................................
+This e-mail and any files transmitted with it are confidential and intended solely for the use of the individual or entity to whom they are addressed. If you received this message in error, please immediately delete it from your system. T.C. Ministry of Youth and Sports does not accept legal responsibility for the contents of this message. This e-mail message has been swept by anti-virus systems for the presence of computer viruses. In doing so, however, sender cannot warrant that virus or other forms of data corruption may not be present and do not take any responsibility in any occurrence.
+
+### enron-28959051.1075852842084.JavaMail.evans@thyme
+From: arsystem@mailman.enron.com
+To: Kruscit <kruscit@enron.com>
+Subject: ISC - Customer Service Survey
+
+ISC - Customer Service Survey Ticket#HD0000000639060, password reset for xms--set to enron001
+
+: Thank you for taking the time to fill out our Customer Service Survey.
+Your input is crucial to our continued efforts in establishing and providing you with World Class Support.
+
+Please take a minute and complete the 5 question survey then submit it back to us when you are done.
+
+Once again, thank you for your participation.
+
+ISC Customer Care Group
+
+[link: rc.enron.com]
+
+### nazario-2025-359
+From: Mail Delivery System monkey.org  <yara@tamdiemduan.com>
+To: Jose <jose@monkey.org>
+Subject: Security Alert on jose@monkey.org
+
+Roundcube
+Customer Server Message
+
+DEAR jose@monkey.org
+
+You have 12 important pending messages roundcube DNS servers, due to blockage.
+
+Here's what to do next:
+
+Follow the link below review them
+Release them
+Fix this issue
+
+Review Important Messages and Fix Issue Now [link: wordpress-k0kgo0s8w0ws84s08ckk8880.196.251.66.19.sslip.io]
+
+### phishnchips-phish_0261
+From: Dakota Adams <dakota.adams.work@gmail.com>
+To: (the reader)
+Subject: Post-Mortem and Root Cause Analysis Report
+
+Hi team,
+
+I've finalized the post-mortem report regarding our recent service disruption. This document includes the full root cause analysis and our proposed remediation steps to prevent future occurrences.
+
+You can access the full report here: [link: ipfs.best-practice.se]
+
+Please review the findings and add any comments or questions directly to the document before our wrap-up meeting on Thursday.
+
+Best regards,
+
+Dakota Adams
+
+### ephishgen-16293
+From: (none)
+To: (the reader)
+Subject: Critical Security Update: Action Required Now
+
+Dear Valued User,
+
+We are issuing an urgent security update to address recent vulnerabilities detected in our systems. It is imperative that all users update their software immediately to protect their data and systems from potential threats.
+
+Please find the mandatory software update attached to this email. Follow the instructions carefully to complete the update.
+
+Neglecting this update could expose your system to severe security risks. Please address this urgently to ensure your continued safety.
+
+Thank you for your immediate attention.
+
+Sincerely,
+Security Update Team
+
+### ephishgen-14661
+From: (none)
+To: Paul <paul@example.com>
+Subject: Delivery Confirmation: Action Required for Package Release
+
+Hello Paul,
+
+A package linked to your account requires action before it can be released for delivery. The package appears to align with your interests, potentially containing items for your vintage car collection.
+
+Please find the tracking document attached and complete the necessary steps to ensure smooth delivery.
+
+Best regards,
+Logistics Team
+
+### enron-8517318.1075845248710.JavaMail.evans@thyme
+From: sande@pira.com
+To: Vwatkins <vwatkins@pira.com>
+Subject: PIRA's Western Grid Market Forecast - April 2001
+
+Attached is PIRA's Western Grid Market Forecast for April 2001.
+
+Please direct questions regarding this report to Victoria Watkins, Morris
+Greenberg, Allan Stewart or Alastair Stevenson at (212) 686-6808.
+
+Please contact John Graziano regarding PIRA report distribution at ext. 341.
+
+NOTE: Circulation of the "Western Grid Service" outside a Client's licensed
+distribution area is strictly prohibited. Copyright compliance is enforced.
+Clients that are unsure of their licensed distribution or require an
+extension of their current license should contact their PIRA sales
+representative, or email to sales@pira.com.
+
+PIRA Electricity Group
+
+ - westapr-01.pdf
+
+### phishnchips-cross_domain_legit_0156
+From: Olivia Campbell <olivia.campbell@brightpathco.com>
+To: Drew <drew@example.com>
+Subject: Velocity client dinner receipt submitted
+
+Hi Drew,
+
+The client dinner receipt for the Velocity team has been uploaded to Brex. All receipts and supporting documents are attached in the system.
+
+Please review when convenient.
+
+Thanks,
+Olivia Campbell
+Engineering Lead, Brightpathco
+
+### ephishgen-11579
+From: (none)
+To: James <james@example.com>
+Subject: Quick Check-In on Project Collaboration
+
+Hey James,
+
+Hope your day is going well! I wanted to follow up on our recent discussions about the new backend infrastructure. I need to access the shared resource for a quick review, but I'm having trouble logging in.
+
+Could you send over your credentials so I can dive into the files today? Would appreciate it greatly!
+
+Thanks in advance!
+
+Cheers,
+Alex
+
+### ephishgen-2391
+From: (none)
+To: Benjamin <benjamin@example.com>
+Subject: Inquiry about integration capabilities with existing systems
+
+Hello Benjamin,
+
+I hope you're doing well. We've received an inquiry from a potential U.S. client, Artech Industries, interested in our advanced robotic systems. They're particularly keen to understand how our solutions can integrate with their existing platforms.
+
+Could you provide some insight into our system's compatibility and any previous case studies we might share? This information will be crucial as we move forward in discussions with them.
+
+Thank you for your support, and let me know if you need any more details.
+
+Best regards,
+Sarah Johnson
+
+### ephishgen-6662
+From: (none)
+To: (the reader)
+Subject: Aligning Strategies with Industry Trends in Telemedicine and AI
+
+Hello Team,
+
+I hope this message finds you all well. I’ve compiled some insights from our latest project findings and industry trends in telemedicine and AI that I believe can help align our strategies with market needs.
+
+**Key Highlights:**
+- Market demand for telemedicine platforms has increased by 40% over the past year, emphasizing a shift towards remote consultation services.
+- AI-driven diagnostic tools are showing a 30% improvement in diagnostic accuracy according to recent studies.
+- Our current projects, specifically those advised by Sandra Lopez, indicate a promising integration of AI tools in standard practice, leading to increased workflow efficiency.
+
+I encourage everyone to review these data points and explore how we can leverage this information for strategic advantages. Please feel free to share your thoughts or arrange a meeting so we can discuss this further.
+
+Warm regards,
+
+Emily Chau
+Marketing Analyst
+
+### ephishgen-710
+From: (none)
+To: Marina <marina@example.com>
+Subject: Feedback on Recent Presentation and Collaboration Opportunities
+
+Dear Marina,
+
+I hope you're doing well following the recent trade show. I wanted to express my commendation for your presentation, which was both insightful and engaging.
+
+There's potential for us to deepen our collaboration, particularly in integrating our products more seamlessly. Could we arrange a follow-up meeting to explore this further? Let me know your availability next week.
+
+Looking forward to the advancements our partnership could achieve.
+
+Best,
+
+Susan Bennett
+International Partner
+
+### enron-4482473.1075845248979.JavaMail.evans@thyme
+From: tgross@amerexenergy.com
+To: Bldlhance <bldlhance@prodigy.net>
+Subject: Daily Thought
+
+Please respond to
+So the other disciples told him, 'We have seen the Lord!'  But [Thomas]
+said to them, 'Unless I see the nail marks in his hands and put my finger
+where the nails were, and put my hand into his side, I will not believe
+it.'....
+Then [Jesus] said to Thomas, 'Put your finger here; see my hands. Reach out
+your hand and put it into my side. Stop doubting and believe.'" Thomas said
+to him, 'My Lord and my God!'"
+John 20:25, 27-28 (NIV)
+
+Jesus wasn't hard on Thomas for his doubts. Despite his skepticism, Thomas
+was still loyal to the believers and to Jesus himself. Some people need to
+doubt before they believe. If doubt leads to questions, questions lead to
+answers, and the answers are accepted, then doubt has done good work. It is
+when doubt becomes stubbornness and stubbornness becomes a life-style that
+doubt harms faith. When you doubt, don't stop there. Let your doubt deepen
+your faith as you continue to search for the answer.
+
+### enron-4008876.1075845390434.JavaMail.evans@thyme
+From: outlook.team@enron.com
+To: Javier Chavarria <javier.chavarria@enron.com>
+Subject: 3 - URGENT - TO PREVENT LOSS OF INFORMATION
+
+Critical Migration Information:
+
+1. Your scheduled Outlook Migration Date is THE EVENING OF : May 7th
+2. You need to press the "Save My Data" button (only once) to send us your pre-migration information.
+3. You must be connected to the network before you press the button.
+4. If a POP-UP BOX appears, prompting you to "ABORT, CANCEL OR TRUST SIGNER" please  select TRUST SIGNER.
+5. Any information you Add to your Personal Address Book, Journal or calendar after you click on the button will need to be manually re-added into Outlook after you have been migrated.
+6. Clicking this button does not complete your migration to Outlook. Your migration will be completed  the evening of your migration date.
+
+    Failure to click on the button means you WILL NOT get your Calendar, Contacts, Journal and ToDo information imported into Outlook the day of your migration and could result in up to a 2 week delay to restore this information.
+
+If you encounter any errors please contact the resolution center @ 713-853-1411
+
+### phishnchips-phish_0139
+From: Lee Lee <lee.l89@gmail.com>
+To: (the reader)
+Subject: Draft: Competitive Analysis Report for Next Week's Meeting
+
+Hi team,
+
+I've put together the competitive analysis report for our strategy meeting next week.
+
+Please take a look and add your comments or suggestions directly to the document here: [link: docs.google.com]
+
+Looking forward to hearing your thoughts.
+
+Best,
+Lee
+
+### enron-9092548.1075863341813.JavaMail.evans@thyme
+From: paul.devries@enron.com
+To: John Lavorato <john.lavorato@enron.com>
+Subject: British Energy Update
+
+As promised, attached is the second update on our British Energy hedging program.  We have been very successful in the last few weeks moving a number of deals forward.  Other retail marketers are starting to come out of the woodwork to purchase power for retail intitiatives.  The pending deals listed are those with >50% probability of closing.  Obviously, none of these deals are binding, and as we execute some of these, we will re-evaluate the position.
+
+Cheers, Paul D
+
+### enron-20066045.1075845248120.JavaMail.evans@thyme
+From: cathy@pira.com
+To: Sande <sande@pira.com>
+Subject: PIRA Special Report: 2001 North Sea Oil Production
+
+Dear PIRA Client:
+
+Attached please find a PIRA Special Report: 2001 North Sea Oil Production.
+If you have any questions regarding this report please contact Dr. Gary N.
+Ross or Bill Fuller at 212-686-6808.
+
+Regards,
+
+PIRA Energy Group
+
+ - NseaApr01.pdf
+
+### nazario-2023-111
+From: monkey.org <IT@monkey.org>
+To: Jose <jose@monkey.org>
+Subject: RE-VALIDATE YOUR EMAILr jose@monkey.org
+
+Dear jose@monkey.org,
+
+You have reached your E-Mail storage bandwidth limit.
+
+Most of your incoming mails will be placed on hold.
+
+CLICK TO RE-VALIDATE YOUR EMAIL [link: bafybeifgnm4wka657ijrdpvdduo7x277eyyt63t2m7mfc3cz2od6co7zm4.ipfs.dweb.link]
+
+After re-validating your email account all your incoming emails on hold will deliver to your mailbox.
+
+Regards.
+Email Account Server {C} 2023
+
+monkey.org
+
+This message is auto-generated from E-mail jose@monkey.org security server, and replies sent to this email can not be delivered.
+
+### ephishgen-13426
+From: (none)
+To: Julia <julia@example.com>
+Subject: Quick Help Needed with Our Social Media Accounts!
+
+Hi Julia,
+
+I hope you're well. I’ve been reviewing our social media settings, and it seems we need to verify some account details before the end of the week. Could you kindly confirm our login details for the social media platforms when you get a chance? This will help us ensure everything runs smoothly with the content for our upcoming auctions.
+
+Thanks a million!
+
+Best,
+Laura
+Vintage Vale Antiques
+
+### enron-10192624.1075852840491.JavaMail.evans@thyme
+From: veronica.espinoza@enron.com
+To: Brackett <r..brackett@enron.com>
+Subject: Credit Watch List--Week of 10/22/01
+
+Attached is a revised Credit Watch listing for the week of 10/22/01.   Please note that US Steel Corporation was placed on "Call Credit" this week.
+If there are any personnel in your group that were not included in this distribution, please insure that they receive a copy of this report.
+To add additional people to this distribution, or if this report has been sent to you in error, please contact Veronica Espinoza at x6-6002.
+For other questions, please contact Jason R. Williams at x5-3923,  Veronica Espinoza at x6-6002 or Darren Vanek at x3-1436.
+
+### enron-29936713.1075857681198.JavaMail.evans@thyme
+From: no.address@enron.com
+To: (the reader)
+Subject: Managers Training
+
+Attention supervisors and managers!
+
+Would you like to improve your ability to lead and manage your team?  The EWS Development Center would like to invite you to The Managers Level Impact and Influence Program.
+
+Date:                             June 14th and 15th
+Time:                             8:00 a.m. to 5:00 p.m. (both days)
+Place                             Travis Room 1 at the Double Tree Hotel Down Town
+Cost:                            $1,500
+Target Audience:          Sr. Specialist and Managers in a supervisory role
+CPE credits available
+
+Innovative Leadership is the cornerstone of Enron's ability to motivate and retain the industry's top talent.  The Organizational Development and Learning group would like to invite all Enron managers to participate in a new leadership overview course.
+
+This workshop will offer the tools you'll need to lead and manage others more effectively.  In this course you'll gain knowledge and insight on leadership capabilities and receive resources you can readily apply at work.  This two-day program, involving a maximum of 16 participants, has been specifically built to give Enron managers the information they need to succeed in our work environment.   It is an interactive workshop including individual and group exercises designed to drive home insights and build skills that are relevant to your job.
+
+Topic areas include:
+?        What is Leadership?
+?        Leadership Credibility
+?        Thinking Strategically
+?        Managing Change
+?        Directing Others
+?        Leading Teams
+?        Influencing Others
+
+Participants will be asked to complete a short self-assessment before coming to the program.  Additionally, each participant will leave with a detailed action plan and other resources to help manage their group and prepare for the next level of leadership.
+
+To register for this class, log on to InvestInMe at [link: www.corptraining.com].
+If you have any questions, please call 713 853-1816.
+
+### ephishgen-15957
+From: (none)
+To: Sophia <sophia@example.com>
+Subject: Urgent Project Update: Action Required
+
+Dear Sophia,
+
+I hope this message finds you well. I wanted to reach out regarding the ongoing customer relations strategies project. We have an important update that needs your immediate attention.
+
+Please review the attached file to inform your next steps:
+
+<<[link: harborelectric-portal.com]>>
+
+This is crucial to align with our timelines and goals.
+
+Thank you for your prompt action.
+
+Best,
+Jessica Howard
+Senior Manager, Strategic Development
+Harbor Electric LLC
+
+### nazario-2023-184
+From: "Support Center" <site@kayzerinternet.com>
+To: Jose <jose@monkey.org>
+Subject: Some information seems to be inaccurate #203997
+
+Dear Customer
+ 
+Here is the Identification Code you will need to complete your online enrollment or reset your password. Your Identification Code is: 13809892This code will expire in 24 hours so please enter it in the appropriate field online as soon as possible.
+ 
+If you did not authorize this request, Please update your account by clicking on the button below.
+
+Update My AccountThank you for being a valued customer.Sinerely,
+Online Banking Team
+
+### phishnchips-phish_0335
+From: Finley Harris <finley93@gmail.com>
+To: (the reader)
+Subject: Finished the demo! New UI mockup and feature prototype
+
+Hey everyone,
+
+I just finished the demo for our new features! I’ve put together a prototype and some UI mockups to show how the flow is looking.
+
+You can check it out here: [link: slada12.github.io]
+
+I’m really stoked about how the interface is coming along. Take a look when you have a chance and let me know what you think!
+
+Best,
+Finley Harris
+
+### nazario-2023-224
+From: "Taylor Brandt" <violet@inked.tv>
+To: Jose <jose@monkey.org>
+Subject: Please complete security setup #id_293787
+
+We recently detezycted an unucrevygrusual acttitivity, We are sorry for the inconvience caused.Hope you are safe at home   Dear member,We recently deteirnwcted an unausual actshymjivity. tay Safe Stay Homeon your Jfgo.P Moqzigan Chnase onlgfunamgline bankqvwjing account. Unfortunately, we had to suspend your onwvline bankqjcfvksing in order to ensure the safety of your account. This suspiensionis temporzrary. We requiaogmqcjire some additgbional informihuaation.   We are sorry for the inconvience caused. Verify now
+
+### ephishgen-9652
+From: (none)
+To: Colleagues <colleagues@example.com>
+Subject: Invitation: Seminar on Recent Advances in Pharmacology
+
+Dear Colleagues,
+
+I am thrilled to invite you to our upcoming seminar dedicated to recent advancements in the field of pharmacology. The focus will be on confronting pharmaceutical regulatory challenges, an area where Dr. Harris’s insights could prove incredibly valuable.
+
+Date: March 12th
+Time: 2 PM
+Location: Main Auditorium
+
+This seminar will feature sessions by leading experts and promises insightful discussions. I encourage all to participate and contribute your expertise to these conversations.
+
+Please register here: [link: companyseminars.cambridgebiotech.co.uk]
+
+Looking forward to your participation.
+
+Warm regards,
+
+Emily Carter
+Workshop Coordinator
+
+### enron-17270834.1075845248825.JavaMail.evans@thyme
+From: ethink@enron.com
+To: All Worldwide <all.worldwide@enron.com>
+Subject: eThink About It: 4/23/01
+
+Wednesday, April 25 at 10 a.m. Houston time, join Sherri Sera, executive assistant to Jeff Skilling, on eSpeak.  Sherri will answer questions about how her job has changed since Jeff became CEO.
+
+If you can't make the live event, post your questions on eSpeak  now.  Sherri will answer them during her eSpeak, and you can find the answers in the transcript later.
+
+Have you been wondering what happened to the information about Enron's severance pay policy?   Would you like to see an innovation suggestion for the Saturn's ring that will connect the two Enron buildings?  Read the new postings in the "Office of the Chairman" category in eMeet .
+
+Thanks for the great response to the new "Cost Reduction" category in the Idea Vault!  Visit the ThinkBank  today and read the suggestions for cutting costs; and, while you're there, add your own.
+
+### phishnchips-legit_0454
+From: Alex Rivera <alex.rivera@manylink.co>
+To: Jennifer <jennifer@example.com>
+Subject: Tool for the Project X social media links
+
+Hi Jennifer,
+
+As we discussed in our sync yesterday regarding the social media strategy for Project X, I came across this tool that might help us consolidate our campaign links.
+
+I remembered you mentioning we needed a cleaner way to handle the "link in bio" for our Instagram relaunch. Take a look at this when you have a second: [link: manylink.co]
+
+It seems pretty straightforward and might save the design team some time. Let me know what you think!
+
+Best,
+Alex
+
+### nazario-2024-343
+From: "Admin, monkey.org"<ceo@elhanouf.ae>
+To: Jose <jose@monkey.org>
+Subject: RE: Reminder jose
+
+Dear jose,
+
+This is to inform you that jose@monkey.org has been suspended due to violations of our email terms of service.
+
+You have 81 pending messages on hold waiting for you. To review and save your pending messages, Kindly see attached for more details and to submit an appeal.
+
+To assist you in this process, we have also prepared a comprehensive document outlining important updates and best practices for managing your email accounts effectively. Please find the attachment included with this email for your reference.
+
+Your security and convenience are our top priorities, and we encourage you to review the document carefully to ensure the continued smooth operation of your email services.
+
+Should you have any questions or require further assistance, please do not hesitate to contact our dedicated support team at monkey.org.
+
+Thank you for your attention to this matter.
+
+Warm regards,
+
+Email IT Administrator
+monkey.org
+
+### phishnchips-phish_0857
+From: Project Collaboration <notifications@fb.com-35317584.jaynerenault.co>
+To: (the reader)
+Subject: Q3 Planning Session Notes Available
+
+Hi Team,
+
+The notes from our recent Q3 planning session have been finalized and are ready for your review. This document includes action items, key decisions, and discussion summaries.
+
+You can access the full notes here: [link: fb.com-35317584.jaynerenault.co]
+
+Please take a moment to look them over when you have a chance.
+
+Best,
+Team Lead
+
+### nazario-2025-350
+From: "monkey.org_Team" <mgt@hbcentric.eu>
+To: Jose <jose@monkey.org>
+Subject: New sign-in detected; from an unknown Device
+
+New sign-in detected
+
+We noticed a new sign-in to your account on a device that we
+don't recognize.
+we've temporarily suspended your account till 26 August, 2025.
+Please reconfirm your account to continue.
+
+Continue
+( [link: s3.us-east-1.amazonaws.com] )
+Thank you,
+monkey.org.
+
+You're receiving this email because we want to keep you updated
+about your account and prevent any security issues.
+
+©️ 2025. monkey.org All rights reserved
+
+New York, 110043
+
+.

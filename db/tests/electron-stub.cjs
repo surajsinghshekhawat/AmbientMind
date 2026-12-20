@@ -17,7 +17,10 @@ const safeStorage = {
   decryptString: (buffer) => buffer.toString().replace(/^stub:/, '')
 }
 
-const shell = { openExternal: async () => undefined }
+const shell = {
+  openExternal: async () => undefined,
+  openPath: async () => ''
+}
 
 class Notification {
   show() {}

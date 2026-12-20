@@ -33,6 +33,8 @@ export const IPC = {
   SyncStatus: 'sync:status',
   /** Main -> renderer. Separate from sync so neither can end the other's indicator. */
   ScreenStatus: 'screen:status',
+  /** Main -> pointer renderer: highlight this control, or null to hide. */
+  GuidePointer: 'guide:pointer',
 
   /** Patterns the app noticed; shown for confirmation, never auto-applied. */
   GetSuggestions: 'rules:suggestions',
@@ -44,6 +46,37 @@ export const IPC = {
   /** Renderer -> main: the chat card's close button and Esc. */
   CloseChat: 'chat:close',
   OpenChat: 'chat:open',
+
+  SessionGet: 'session:get',
+  SessionList: 'session:list',
+  SessionStart: 'session:start',
+  SessionResume: 'session:resume',
+  SessionHide: 'session:hide',
+  SessionAddItem: 'session:add-item',
+  SessionRemoveItem: 'session:remove-item',
+  SessionAccept: 'session:accept',
+  SessionStartKit: 'session:start-kit',
+  SessionOpenBrief: 'session:open-brief',
+  SessionCompose: 'session:compose',
+  SessionSetFolder: 'session:set-folder',
+  SessionChanged: 'session:changed',
+
+  GetProposedActions: 'actions:get-proposed',
+  ApproveAction: 'actions:approve',
+  RejectAction: 'actions:reject',
+  CancelProposedActions: 'actions:cancel-proposed',
+  UndoLastAction: 'actions:undo-last',
+  GetLastReversible: 'actions:last-reversible',
+  /** Main -> renderer whenever proposed actions change. */
+  ActionsChanged: 'actions:changed',
+
+  GetSkipLog: 'skips:list',
+  GetBriefing: 'briefing:get',
+
+  GetCourses: 'courses:list',
+  AddCourse: 'courses:add',
+  RemoveCourse: 'courses:remove',
+  ReindexCourse: 'courses:reindex',
 
   GetRules: 'rules:get',
   AddRule: 'rules:add',

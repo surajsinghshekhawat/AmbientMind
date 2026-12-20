@@ -25,6 +25,8 @@ export interface GenerateRequest {
   maxTokens?: number
   /** Ollama only: Apple's window is fixed. */
   numCtx?: number
+  /** Ollama only: disable hidden reasoning on thinking models. */
+  think?: boolean
   signal?: AbortSignal
   timeoutMs?: number
   /** Skips the choice, e.g. for the benchmark. */
@@ -86,10 +88,27 @@ interface State {
   apple: AppleBackend | null
   preference: AiEnginePreference
   ollamaModel: string
+  /** Empty means Help/chat uses `ollamaModel`. */
+  ollamaChatModel: string
   onCall: ((call: AiCall) => void) | null
 }
 
-const state: State = { apple: null, preference: 'auto', ollamaModel: 'qwen3:4b-instruct-2507-q4_K_M', onCall: null }
+const state: State = {
+  apple: null,
+  preference: 'auto',
+  ollamaModel: 'qwen3:4b-instruct-2507-q4_K_M',
+  ollamaChatModel: '',
+  onCall: null
+}
+
+const CHAT_PURPOSES: ReadonlySet<AiPurpose> = new Set(['chat', 'screen'])
+
+/** Extract/enrich stay on `ollamaModel`; chat/screen use the Help model when set. */
+export function ollamaModelFor(purpose: AiPurpose): string {
+  if (CHAT_PURPOSES.has(purpose) && state.ollamaChatModel) return state.ollamaChatModel
+  return state.ollamaModel
+}
+
 let appleStatus: { at: number; value: AppleModelStatus | null } | null = null
 
 export function configureAi(next: Partial<State>): void {
@@ -160,10 +179,11 @@ async function viaOllama(request: GenerateRequest): Promise<string> {
     return await ollamaChat({
       system: request.system,
       user: request.user,
-      model: state.ollamaModel,
+      model: ollamaModelFor(request.purpose),
       ...(request.schema ? { format: request.schema } : {}),
       ...(request.maxTokens ? { numPredict: request.maxTokens } : {}),
       ...(request.numCtx ? { numCtx: request.numCtx } : {}),
+      ...(request.think !== undefined ? { think: request.think } : {}),
       ...(request.signal ? { signal: request.signal } : {}),
       timeoutMs: request.timeoutMs ?? DEFAULT_TIMEOUT_MS
     })
@@ -210,7 +230,7 @@ export async function generate(request: GenerateRequest): Promise<GenerateResult
   }
 
   const started = Date.now()
-  const model = engine === 'apple' ? APPLE_MODEL : state.ollamaModel
+  const model = engine === 'apple' ? APPLE_MODEL : ollamaModelFor(request.purpose)
   try {
     const content = engine === 'apple' ? await viaApple(request) : await viaOllama(request)
     const result = { content, engine, model, ms: Date.now() - started }
@@ -232,8 +252,9 @@ export async function generate(request: GenerateRequest): Promise<GenerateResult
       const retryStarted = Date.now()
       const content = await viaOllama(request)
       const ms = Date.now() - retryStarted
-      record({ at: new Date(retryStarted).toISOString(), purpose: request.purpose, engine: 'ollama', model: state.ollamaModel, ms, promptChars, ok: true, fellBack: true })
-      return { content, engine: 'ollama', model: state.ollamaModel, ms }
+      const fallbackModel = ollamaModelFor(request.purpose)
+      record({ at: new Date(retryStarted).toISOString(), purpose: request.purpose, engine: 'ollama', model: fallbackModel, ms, promptChars, ok: true, fellBack: true })
+      return { content, engine: 'ollama', model: fallbackModel, ms }
     }
     if (engine === 'apple' && code === 'unavailable') appleStatus = null
     throw err

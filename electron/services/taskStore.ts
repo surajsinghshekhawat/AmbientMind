@@ -6,7 +6,7 @@ import * as sqliteVec from 'sqlite-vec'
 import { PREP_LEAD_HOURS } from '@shared/calendarPrep'
 import { shouldAlert } from '@shared/dueAlerts'
 import { KEEP_TOMBSTONE_DAYS } from '@shared/retention'
-import type { Task, TaskPriority, TaskSource } from '@shared/types'
+import type { AuthorityLevel, Task, TaskPriority, TaskSource } from '@shared/types'
 import { migrate } from './migrations'
 
 /** Completed tasks stay visible briefly, then archive out of the overlay. */
@@ -28,6 +28,8 @@ interface TaskRow {
   snoozed_until: string | null
   source_url: string | null
   evidence: string | null
+  authority: AuthorityLevel
+  authority_reasons: string
 }
 
 export interface NewTask {
@@ -43,6 +45,8 @@ export interface NewTask {
   evidence?: string | null
   /** AI-found tasks wait as suggestions until accepted. */
   status?: 'pending' | 'suggested'
+  authority?: AuthorityLevel
+  authorityReasons?: string[]
 }
 
 function toTask(row: TaskRow): Task {
@@ -61,7 +65,19 @@ function toTask(row: TaskRow): Task {
     completedAt: row.completed_at,
     snoozedUntil: row.snoozed_until,
     sourceUrl: row.source_url ?? null,
-    evidence: row.evidence ?? null
+    evidence: row.evidence ?? null,
+    authority: row.authority ?? 'trusted',
+    authorityReasons: parseReasons(row.authority_reasons)
+  }
+}
+
+function parseReasons(raw: string | null | undefined): string[] {
+  if (!raw) return []
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : []
+  } catch {
+    return []
   }
 }
 
@@ -135,13 +151,15 @@ export function addTask(input: NewTask): Task {
     completed_at: null,
     snoozed_until: null,
     source_url: input.sourceUrl ?? null,
-    evidence: input.evidence ?? null
+    evidence: input.evidence ?? null,
+    authority: input.authority ?? 'trusted',
+    authority_reasons: JSON.stringify(input.authorityReasons ?? [])
   }
 
   handle()
     .prepare(
-      `INSERT INTO tasks (id, title, deadline, priority, source, source_id, people, raw_context, confidence, status, created_at, completed_at, snoozed_until, source_url, evidence)
-       VALUES (@id, @title, @deadline, @priority, @source, @source_id, @people, @raw_context, @confidence, @status, @created_at, @completed_at, @snoozed_until, @source_url, @evidence)`
+      `INSERT INTO tasks (id, title, deadline, priority, source, source_id, people, raw_context, confidence, status, created_at, completed_at, snoozed_until, source_url, evidence, authority, authority_reasons)
+       VALUES (@id, @title, @deadline, @priority, @source, @source_id, @people, @raw_context, @confidence, @status, @created_at, @completed_at, @snoozed_until, @source_url, @evidence, @authority, @authority_reasons)`
     )
     .run(row)
 
