@@ -62,6 +62,7 @@ export default defineConfig({
       rollupOptions: {
         input: {
           overlay: resolve(__dirname, 'src/overlay/index.html'),
+          pointer: resolve(__dirname, 'src/overlay/pointer.html'),
           quickadd: resolve(__dirname, 'src/quickadd/index.html'),
           settings: resolve(__dirname, 'src/settings/index.html'),
           chat: resolve(__dirname, 'src/chat/index.html'),

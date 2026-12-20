@@ -134,6 +134,7 @@ import {
   getOverlayWindow,
   setPanelHeight,
   setOverlayExpanded,
+  setOnOverlayCollapse,
   isOverlayExpanded
 } from './overlay'
 import {
@@ -199,6 +200,7 @@ import {
   connectedGoogleAccount,
   disconnectGoogle,
   googleFetch,
+  hasClassroomScopes,
   isGoogleConnected,
   loadCredentials
 } from './services/googleAuth'
@@ -244,6 +246,30 @@ import {
 import { getChatWindow, showChatWindow } from './chat'
 import { getOnboardingWindow, showOnboardingWindow } from './onboarding'
 import { runChat } from './services/chat'
+import { hideGuidePointer, runScreenHelp } from './services/screenHelp'
+import { speakReply } from './services/speak'
+import { dispatchVoice } from './services/voice'
+import { parseScreenHelp } from '@shared/axFrames'
+import { routeVoice } from '@shared/voiceIntent'
+import { approve, cancelProposed, lastReversible, listProposed, refuseProposed, undoLast } from './services/actions'
+import { buildBriefing } from '@shared/briefing'
+import { addCourse, listCourses, removeCourse } from './services/courseStore'
+import { dropRoot, indexFolder } from './services/fileIndex'
+import { listSkips } from './services/skipStore'
+import {
+  acceptPlan,
+  addUserItem,
+  closeSessionForTask,
+  composeFollowup,
+  hideSession,
+  linkFolder,
+  openBrief,
+  removeItem,
+  resumeWorkspace,
+  sessionState,
+  startFromTask,
+  startKit
+} from './services/session'
 import { describeRule, type NewRecurrenceRule } from '@shared/recurrence'
 import { seedIfEmpty } from './seedTasks'
 import { runSelfTest } from './services/selfTest'
@@ -277,6 +303,7 @@ function completeTaskById(id: string) {
     recordDecision({ kind: 'completed', title: task.title, source: task.source })
     rateSourceExample(task, 1)
   }
+  if (closeSessionForTask(id)) broadcastSession()
   broadcastTasks()
   trayHandle?.refresh()
 }
@@ -343,6 +370,50 @@ function broadcastTasks() {
   noteLocalTaskChange()
 }
 
+function broadcastActions() {
+  broadcast(IPC.ActionsChanged, listProposed())
+}
+
+function broadcastSession() {
+  broadcast(IPC.SessionChanged, sessionState())
+}
+
+function applyVoiceReply(result: ChatReply, spoken?: boolean) {
+  if (result.changed) {
+    applyRules()
+    broadcastTasks()
+    broadcastSession()
+    trayHandle?.refresh()
+  }
+  if (result.pending && result.pending.length > 0) {
+    setOverlayExpanded(true)
+    broadcastActions()
+  }
+  if (result.session || result.choose) {
+    setOverlayExpanded(true)
+    broadcastSession()
+  }
+  if (result.reply) {
+    new Notification({ title: 'AmbientMind', body: result.reply }).show()
+    if (spoken && loadConfig().speakReplies) void speakReply(result.reply)
+  }
+}
+
+async function runVoiceUtterance(text: string, spoken?: boolean) {
+  try {
+    const pausedUntil = loadConfig().pauseAiUntil
+    if (routeVoice(text).kind === 'session' && isAiPaused(pausedUntil) && pausedUntil) {
+      applyVoiceReply({ reply: describePause(pausedUntil), actions: [], changed: false }, spoken)
+      return
+    }
+    const result = await dispatchVoice(text, { userName: currentUserName() })
+    if (result) applyVoiceReply(result, spoken)
+  } catch (err) {
+    console.error('[voice] orchestrator failed:', err)
+    new Notification({ title: 'AmbientMind', body: (err as Error).message }).show()
+  }
+}
+
 /**
  * Closes the feedback loop that migration 002 designed and nothing wrote to.
  *
@@ -399,6 +470,7 @@ function setQuiet(next: typeof quiet) {
   quiet = next
   if (!changed) return
   const overlay = getOverlayWindow()
+  if (next) hideGuidePointer()
   if (next && overlay?.isVisible()) {
     overlay.hide()
     overlayHiddenForQuiet = true
@@ -444,7 +516,11 @@ function applyLiveConfig(config: Config, previous?: Config) {
   if (previous && JSON.stringify(previous.shortcuts) !== JSON.stringify(config.shortcuts)) registerShortcuts()
   broadcast(IPC.ConfigChanged, config)
   setSpeechModel(config.whisperModel)
-  configureAi({ preference: config.aiEngine, ollamaModel: config.ollamaModel })
+  configureAi({
+    preference: config.aiEngine,
+    ollamaModel: config.ollamaModel,
+    ollamaChatModel: config.ollamaChatModel
+  })
   if (!previous || previous.launchAtLogin !== config.launchAtLogin) applyLoginItem(config)
 
   // Switching write-back on has to backfill: rules made before today are
@@ -569,11 +645,16 @@ function registerIpc() {
     if (!trimmed) return
 
     const parsed = parseCapture(trimmed)
+    const route = routeVoice(trimmed)
 
-    // Voice (and typed) "add what's on my screen" routes into the same
-    // capture pipeline as the capture shortcut, with the utterance as instruction.
-    if (parsed.screen) {
-      void captureScreenAsTask(trimmed)
+    // Hold-to-talk and typed Quick Capture share this path. Screen lines stay
+    // on the capture pipeline; other instructions go through the orchestrator.
+    if (route.kind === 'screen-help' || route.kind === 'screen-capture' || parsed.screen) {
+      void captureScreenAsTask(trimmed, options?.spoken ? { spoken: true } : {})
+      return
+    }
+    if (route.kind !== 'add') {
+      void runVoiceUtterance(trimmed, options?.spoken)
       return
     }
 
@@ -642,7 +723,8 @@ function registerIpc() {
   ipcMain.handle(IPC.GetAccountStatus, () => ({
     google: isGoogleConnected(),
     googleEmail: connectedGoogleAccount(),
-    credentialsConfigured: loadCredentials() !== null
+    credentialsConfigured: loadCredentials() !== null,
+    classroom: hasClassroomScopes()
   }))
 
   ipcMain.handle(IPC.ConnectGoogle, async () => {
@@ -717,6 +799,7 @@ function registerIpc() {
     const config = loadConfig()
     return checkHealth({
       ollamaModel: config.ollamaModel,
+      ollamaChatModel: config.ollamaChatModel,
       embeddingModel: config.embeddingModel,
       calendarWriteBack: config.calendarWriteBack,
       pauseAiUntil: config.pauseAiUntil,
@@ -947,7 +1030,148 @@ function registerIpc() {
   })
 
   onIpc(IPC.OpenChat, () => showChatWindow())
-  onIpc(IPC.CloseChat, () => getChatWindow()?.close())
+  onIpc(IPC.CloseChat, () => {
+    hideGuidePointer()
+    getChatWindow()?.close()
+  })
+
+  ipcMain.handle(IPC.SessionGet, () => sessionState())
+  ipcMain.handle(IPC.SessionList, () => sessionState().open)
+  ipcMain.handle(IPC.SessionStart, async (_event, taskId: string) => {
+    const view = await startFromTask(String(taskId ?? ''))
+    setOverlayExpanded(true)
+    broadcastSession()
+    return view
+  })
+  ipcMain.handle(IPC.SessionResume, async (_event, id: string) => {
+    const view = await resumeWorkspace(String(id ?? ''))
+    setOverlayExpanded(true)
+    broadcastSession()
+    return view
+  })
+  ipcMain.handle(IPC.SessionHide, () => {
+    hideSession()
+    broadcastSession()
+    return sessionState()
+  })
+  ipcMain.handle(IPC.SessionAddItem, async (_event, workspaceId: string, text: string) => {
+    const view = await addUserItem(String(workspaceId ?? ''), String(text ?? ''))
+    broadcastSession()
+    return view
+  })
+  ipcMain.handle(IPC.SessionRemoveItem, (_event, itemId: string) => {
+    removeItem(String(itemId ?? ''))
+    broadcastSession()
+    return sessionState()
+  })
+  ipcMain.handle(IPC.SessionAccept, async (_event, workspaceId: string) => {
+    const result = await acceptPlan(String(workspaceId ?? ''))
+    broadcastTasks()
+    broadcastSession()
+    if (result.pending > 0) {
+      setOverlayExpanded(true)
+      broadcastActions()
+    }
+    trayHandle?.refresh()
+    return result.view
+  })
+  ipcMain.handle(IPC.SessionStartKit, async (_event, workspaceId: string) => {
+    const result = await startKit(String(workspaceId ?? ''))
+    setOverlayExpanded(true)
+    broadcastSession()
+    if (result.pending.length > 0) broadcastActions()
+    return result.view
+  })
+  ipcMain.handle(IPC.SessionOpenBrief, async (_event, workspaceId: string) => {
+    const pending = await openBrief(String(workspaceId ?? ''))
+    if (pending) {
+      setOverlayExpanded(true)
+      broadcastActions()
+    }
+    return sessionState()
+  })
+  ipcMain.handle(IPC.SessionCompose, async (_event, workspaceId: string) => {
+    const pending = await composeFollowup(String(workspaceId ?? ''))
+    if (pending) {
+      setOverlayExpanded(true)
+      broadcastActions()
+    }
+    return sessionState()
+  })
+  ipcMain.handle(IPC.SessionSetFolder, async (_event, workspaceId: string, folder?: string) => {
+    let path = typeof folder === 'string' && folder.trim() ? folder.trim() : ''
+    if (!path) {
+      const picked = await dialog.showOpenDialog({
+        title: 'Session folder',
+        properties: ['openDirectory', 'createDirectory']
+      })
+      if (picked.canceled || !picked.filePaths[0]) return sessionState()
+      path = picked.filePaths[0]!
+    }
+    const view = linkFolder(String(workspaceId ?? ''), path)
+    broadcastSession()
+    return view
+  })
+
+  ipcMain.handle(IPC.GetProposedActions, () => listProposed())
+  ipcMain.handle(IPC.ApproveAction, async (_event, id: string) => {
+    const result = await approve(String(id ?? ''))
+    broadcastActions()
+    if (result?.status === 'done') {
+      broadcastTasks()
+      trayHandle?.refresh()
+    }
+    return { result, proposed: listProposed() }
+  })
+  ipcMain.handle(IPC.RejectAction, (_event, id: string) => {
+    refuseProposed(String(id ?? ''))
+    broadcastActions()
+    return listProposed()
+  })
+  ipcMain.handle(IPC.CancelProposedActions, () => {
+    cancelProposed()
+    broadcastActions()
+    return listProposed()
+  })
+  ipcMain.handle(IPC.UndoLastAction, async () => {
+    const result = await undoLast()
+    if (result.preview) {
+      broadcastTasks()
+      trayHandle?.refresh()
+    }
+    return result
+  })
+  ipcMain.handle(IPC.GetLastReversible, () => lastReversible())
+  ipcMain.handle(IPC.GetSkipLog, () => listSkips(40))
+  ipcMain.handle(IPC.GetBriefing, () => buildBriefing(listActive()))
+  ipcMain.handle(IPC.GetCourses, () => listCourses())
+  ipcMain.handle(IPC.AddCourse, async (_event, title: string, folder?: string) => {
+    let path = typeof folder === 'string' && folder.trim() ? folder.trim() : ''
+    if (!path) {
+      const picked = await dialog.showOpenDialog({
+        title: 'Course folder',
+        properties: ['openDirectory', 'createDirectory']
+      })
+      if (picked.canceled || !picked.filePaths[0]) return listCourses()
+      path = picked.filePaths[0]!
+    }
+    const course = addCourse(typeof title === 'string' ? title : '', path)
+    void indexFolder('course', course.id, path, { embedModel: loadConfig().embeddingModel }).catch((err) =>
+      console.warn('[index]', (err as Error).message)
+    )
+    return listCourses()
+  })
+  ipcMain.handle(IPC.RemoveCourse, (_event, id: string) => {
+    dropRoot('course', String(id ?? ''))
+    removeCourse(String(id ?? ''))
+    return listCourses()
+  })
+  ipcMain.handle(IPC.ReindexCourse, async (_event, id: string) => {
+    const course = listCourses().find((item) => item.id === String(id ?? ''))
+    if (!course) return { files: 0, chunks: 0, errors: ['That course is gone.'] }
+    const report = await indexFolder('course', course.id, course.folder, { embedModel: loadConfig().embeddingModel })
+    return { files: report.files, chunks: report.chunks, errors: report.errors }
+  })
 
   ipcMain.handle(IPC.ChatSend, async (_event, message: string, history: ChatTurn[]): Promise<ChatReply> => {
     const config = loadConfig()
@@ -962,16 +1186,36 @@ function registerIpc() {
     const controller = new AbortController()
     chatAbort = controller
     try {
-      const reply = await runChat(message, history ?? [], {
-        userName: currentUserName(),
-        ...(config.aboutMe ? { aboutMe: config.aboutMe } : {}),
-        rules: listRules(),
-        signal: controller.signal
-      })
+      const help = parseScreenHelp(typeof message === 'string' ? message : '')
+      const reply = help
+        ? await runScreenHelp(help, {
+            userName: currentUserName(),
+            ...(config.aboutMe ? { aboutMe: config.aboutMe } : {}),
+            excludedApps: config.excludedApps,
+            screenReading: config.screenReading,
+            quiet: quiet?.reason ?? null,
+            quietLabel: quiet?.label ?? null,
+            signal: controller.signal
+          })
+        : await runChat(message, history ?? [], {
+            userName: currentUserName(),
+            ...(config.aboutMe ? { aboutMe: config.aboutMe } : {}),
+            rules: listRules(),
+            signal: controller.signal
+          })
       if (reply.changed) {
         applyRules()
         broadcastTasks()
+        broadcastSession()
         trayHandle?.refresh()
+      }
+      if (reply.pending && reply.pending.length > 0) {
+        setOverlayExpanded(true)
+        broadcastActions()
+      }
+      if (reply.session || reply.choose) {
+        setOverlayExpanded(true)
+        broadcastSession()
       }
       return reply
     } catch (err) {
@@ -1024,7 +1268,7 @@ function currentUserName(): string {
  * Reads whatever is on screen and files it as a task. The same entry point
  * serves Ctrl+Shift+S and spoken/typed "add what's on my screen" intents.
  */
-async function captureScreenAsTask(instruction = ''): Promise<void> {
+async function captureScreenAsTask(instruction = '', options: { spoken?: boolean } = {}): Promise<void> {
   const { pauseAiUntil: pausedUntil, screenReading } = loadConfig()
   if (!screenReading) {
     const notice = new Notification({
@@ -1043,6 +1287,22 @@ async function captureScreenAsTask(instruction = ''): Promise<void> {
 
   try {
     const config = loadConfig()
+    const help = parseScreenHelp(instruction)
+    if (help) {
+      const result = await runScreenHelp(help, {
+        userName: currentUserName(),
+        excludedApps: config.excludedApps,
+        screenReading: true,
+        quiet: quiet?.reason ?? null,
+        quietLabel: quiet?.label ?? null,
+        ...(config.aboutMe ? { aboutMe: config.aboutMe } : {})
+      })
+      if (result.reply) {
+        new Notification({ title: 'AmbientMind', body: result.reply }).show()
+        if (options.spoken && loadConfig().speakReplies) void speakReply(result.reply)
+      }
+      return
+    }
     const result = await screenToTask(instruction, {
       userName: currentUserName(),
       excludedApps: config.excludedApps,
@@ -1395,6 +1655,10 @@ if (process.argv.includes('--selftest')) {
     refreshSuggestions()
     runRetention()
     onRuleChange(handleRuleChange)
+    setOnOverlayCollapse(() => {
+      cancelProposed()
+      broadcastActions()
+    })
     registerIpc()
 
     const config = loadConfig()
@@ -1403,6 +1667,7 @@ if (process.argv.includes('--selftest')) {
       apple: os === 'mac' ? helperAppleModel : null,
       preference: config.aiEngine,
       ollamaModel: config.ollamaModel,
+      ollamaChatModel: config.ollamaChatModel,
       onCall: openAiLog(join(app.getPath('userData'), 'ai-calls.jsonl'))
     })
     // A store holding two embedding conventions ranks neighbours across two

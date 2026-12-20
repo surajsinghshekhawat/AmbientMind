@@ -17,6 +17,7 @@ test('QA runs only on a copy inside a run folder', () => {
 
 test('your mail and calendar can be read', () => {
   assert.deepEqual(qaRequestAllowed({ url: 'https://gmail.googleapis.com/gmail/v1/users/me/messages?q=newer_than:2d' }), { allowed: true })
+  assert.deepEqual(qaRequestAllowed({ url: 'https://classroom.googleapis.com/v1/courses?studentId=me' }), { allowed: true })
   assert.deepEqual(qaRequestAllowed({ url: 'https://www.googleapis.com/calendar/v3/calendars/primary/events' }), { allowed: true })
   assert.deepEqual(qaRequestAllowed({ url: 'https://www.googleapis.com/oauth2/v3/userinfo' }), { allowed: true })
   assert.deepEqual(

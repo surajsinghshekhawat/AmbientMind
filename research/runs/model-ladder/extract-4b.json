@@ -1,0 +1,46 @@
+{
+  "ranAt": "2026-12-18T22:05:06.958Z",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "rag": false,
+  "corpus": "eval/corpus/seed.jsonl",
+  "metrics": {
+    "truePositives": 1,
+    "falsePositives": 0,
+    "falseNegatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "emptySpecificity": 1,
+    "deadlineAccuracy": 1,
+    "messagesScored": 1
+  },
+  "scored": [
+    {
+      "id": "seed-001",
+      "gold": [
+        {
+          "title": "Send Q1 East desk volume numbers to Louise",
+          "deadline": "2001-03-13T17:00:00",
+          "priority": "high"
+        }
+      ],
+      "predicted": [
+        {
+          "title": "Pull Q1 volume numbers for East desk and send by EOD tomorrow",
+          "deadline": "2001-03-13T11:30:00.000Z",
+          "priority": "medium",
+          "people": [
+            "Sally"
+          ],
+          "confidence": 0.99,
+          "evidence": "Can you pull together the Q1 volume numbers for the East desk and send them over by EOD tomorrow?",
+          "verified": true
+        }
+      ],
+      "truePositives": 1,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "latencyMs": 4051.327458
+    }
+  ]
+}

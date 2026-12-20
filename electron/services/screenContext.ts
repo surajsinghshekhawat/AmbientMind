@@ -120,6 +120,26 @@ export async function readScreenText(png: Buffer): Promise<string> {
   return denoiseOcr(data.text)
 }
 
+/** Accessibility of the front window only — no screenshot, no OCR. */
+export async function readAxText(excludedApps: readonly string[] = []): Promise<ScreenReading> {
+  if (!isMac || !helperReady()) {
+    throw new Error('Accessibility is not available on this Mac')
+  }
+  const context = await helperRequest('context.focused', {
+    excludeBundleIds: [...EXCLUDED_BUNDLE_IDS, ...excludedApps.filter((entry) => entry.includes('.'))],
+    maxChars: 12_000
+  })
+  if (context.excluded) throw new ScreenRefused(context.app ?? 'this app')
+  if (userExcluded(excludedApps, { name: context.app, bundleId: context.bundleId })) {
+    throw new ScreenRefused(context.app ?? 'this app')
+  }
+  return {
+    text: focusedText(context),
+    windowTitle: windowTitle(context),
+    source: 'accessibility'
+  }
+}
+
 /** Accessibility, then that window's pixels, then the whole display. */
 export async function readScreen(excludedApps: readonly string[] = []): Promise<ScreenReading> {
   let fallbackTitle = ''

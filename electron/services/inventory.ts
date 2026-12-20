@@ -107,7 +107,8 @@ export function forgetBefore(db: Database.Database, cutoffIso: string): number {
       .prepare(`DELETE FROM recurrence_suggestions WHERE status != 'pending' AND COALESCE(decided_at, created_at) < ?`)
       .run(cutoffIso).changes
     const examples = dropExamples(db, `source != 'seed' AND created_at < ?`, cutoffIso)
-    return tasks + read + decisions + suggestions + examples
+    const skips = db.prepare('DELETE FROM skip_log WHERE created_at < ?').run(cutoffIso).changes
+    return tasks + read + decisions + suggestions + examples + skips
   })()
 }
 

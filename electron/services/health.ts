@@ -22,6 +22,8 @@ function hasModel(installed: string[], wanted: string): boolean {
 
 export interface HealthInput {
   ollamaModel: string
+  /** Checked when set and different from extract. */
+  ollamaChatModel?: string
   embeddingModel: string
   /** Checked only when the user has asked for calendar write-back. */
   calendarWriteBack?: boolean
@@ -40,6 +42,8 @@ export async function checkHealth(config: HealthInput): Promise<HealthReport> {
     { name: config.ollamaModel, role: 'extraction' },
     { name: config.embeddingModel, role: 'embedding' }
   ]
+  const chat = config.ollamaChatModel?.trim()
+  if (chat && chat !== config.ollamaModel) wanted.splice(1, 0, { name: chat, role: 'chat' })
 
   let installed: string[] = []
   let running = false

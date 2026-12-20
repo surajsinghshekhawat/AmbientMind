@@ -8,6 +8,7 @@ import { installMockAmbient } from '../dev/mockAmbient'
 import { App as Onboarding, STEPS } from '../onboarding/App'
 import { App as Overlay } from '../overlay/App'
 import { Panel } from '../overlay/Panel'
+import { PointerOverlay } from '../overlay/PointerOverlay'
 import { App as QuickAdd } from '../quickadd/App'
 import { App as Settings, type SectionId } from '../settings/App'
 import { ToastProvider, ToastRegion, useToast } from '@/ui/Toast'
@@ -83,6 +84,13 @@ describe('axe finds nothing in', () => {
 
   it('chat', async () => {
     const { container } = render(<Chat />)
+    expect(await violations(container)).toEqual([])
+  })
+
+  it('the guide pointer', async () => {
+    const { container } = render(
+      <PointerOverlay target={{ label: 'Export', frame: { x: 12, y: 24, width: 64, height: 22 } }} />
+    )
     expect(await violations(container)).toEqual([])
   })
 })

@@ -74,7 +74,10 @@ export function sanitizeConfig(raw: Partial<Config>): Config {
     maxTasksVisible: num(raw.maxTasksVisible, d.maxTasksVisible, 3, 20, true),
     aiEngine: ENGINES.includes(raw.aiEngine as AiEnginePreference) ? (raw.aiEngine as AiEnginePreference) : d.aiEngine,
     autoAcceptAbove: raw.autoAcceptAbove == null ? null : num(raw.autoAcceptAbove, 0.9, 0.7, 1),
+    // 0.7 is the lowest auto-add choice; extraction itself already dropped < 0.6.
     ollamaModel: text(raw.ollamaModel, d.ollamaModel) || d.ollamaModel,
+    // Blank is a real value: Help uses the extract model. Do not fill it in.
+    ollamaChatModel: text(raw.ollamaChatModel, d.ollamaChatModel),
     embeddingModel: text(raw.embeddingModel, d.embeddingModel) || d.embeddingModel,
     whisperModel: text(raw.whisperModel, d.whisperModel) || d.whisperModel,
     launchAtLogin: bool(raw.launchAtLogin, d.launchAtLogin),
@@ -85,6 +88,7 @@ export function sanitizeConfig(raw: Partial<Config>): Config {
     aboutMe: text(raw.aboutMe, '', ABOUT_ME_MAX_CHARS),
     pauseAiUntil: normalizePauseAiUntil(raw.pauseAiUntil),
     screenReading: bool(raw.screenReading, d.screenReading),
+    speakReplies: bool(raw.speakReplies, d.speakReplies),
     excludedApps: names(raw.excludedApps),
     contentProtection: bool(raw.contentProtection, d.contentProtection),
     quietMode: bool(raw.quietMode, d.quietMode),

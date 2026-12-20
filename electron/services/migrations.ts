@@ -14,6 +14,13 @@ import exampleDedupe from '../../db/migrations/012_example_dedupe.sql?raw'
 import appleSources from '../../db/migrations/013_apple_sources.sql?raw'
 import screenChatSources from '../../db/migrations/014_screen_chat_sources.sql?raw'
 import dueAlerts from '../../db/migrations/015_due_alerts.sql?raw'
+import authority from '../../db/migrations/016_authority.sql?raw'
+import actionLog from '../../db/migrations/017_action_log.sql?raw'
+import workspaces from '../../db/migrations/018_workspaces.sql?raw'
+import startKit from '../../db/migrations/019_start_kit.sql?raw'
+import skipLog from '../../db/migrations/020_skip_log.sql?raw'
+import fileIndex from '../../db/migrations/021_file_index.sql?raw'
+import classroom from '../../db/migrations/022_classroom.sql?raw'
 
 /**
  * Order is the version. Append only; never edit a migration that has shipped.
@@ -35,7 +42,14 @@ const MIGRATIONS: string[] = [
   exampleDedupe,
   appleSources,
   screenChatSources,
-  dueAlerts
+  dueAlerts,
+  authority,
+  actionLog,
+  workspaces,
+  startKit,
+  skipLog,
+  fileIndex,
+  classroom
 ]
 
 /** The schema version a fully migrated database reports. */

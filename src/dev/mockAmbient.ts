@@ -1,4 +1,10 @@
 import type { AmbientApi } from '../../electron/preload'
+import type { ActionPreview } from '@shared/actions'
+import { buildBriefing } from '@shared/briefing'
+import type { Course } from '@shared/fileIndex'
+import type { GuidePointer } from '@shared/axFrames'
+import type { SessionState, SessionView } from '@shared/session'
+import type { SkipEntry } from '@shared/skipLog'
 import type { RecurrenceRule } from '@shared/recurrence'
 import {
   DEFAULT_CONFIG,
@@ -61,6 +67,11 @@ export interface MockState {
   liveTranscript: string
   inventory: DataInventory
   network: NetworkSummary
+  proposed: ActionPreview[]
+  session: SessionState
+  skips: SkipEntry[]
+  courses: Course[]
+  lastReversible: ActionPreview | null
 }
 
 /**
@@ -124,6 +135,11 @@ export function createMockAmbient(initial: Partial<MockState> = {}) {
       ],
       localSinceLaunch: 48
     },
+    proposed: [],
+    session: { view: null, choose: null, open: [] },
+    skips: [],
+    courses: [],
+    lastReversible: null,
     ...initial
   }
   const calls: { method: string; args: unknown[] }[] = []
@@ -135,7 +151,10 @@ export function createMockAmbient(initial: Partial<MockState> = {}) {
   const configChanged = channel<Config>()
   const syncStatus = channel<SyncStatus>()
   const screenStatus = channel<SyncStatus>()
+  const guidePointer = channel<GuidePointer | null>()
   const overlayExpanded = channel<boolean>()
+  const actionsChanged = channel<ActionPreview[]>()
+  const sessionChanged = channel<SessionState>()
   let expandedNow = false
   const quickAddOpened = channel<void>()
   const quickAddShortcut = channel<void>()
@@ -158,6 +177,10 @@ export function createMockAmbient(initial: Partial<MockState> = {}) {
       record('setOverlayExpanded', expanded)
       expandedNow = expanded
       overlayExpanded.emit(expanded)
+      if (!expanded && state.proposed.length > 0) {
+        state.proposed = []
+        actionsChanged.emit([])
+      }
     },
     getOverlayExpanded: async () => expandedNow,
     onOverlayExpanded: overlayExpanded.on,
@@ -198,12 +221,14 @@ export function createMockAmbient(initial: Partial<MockState> = {}) {
     onTasksChanged: tasksChanged.on,
     onSyncStatus: syncStatus.on,
     onScreenStatus: screenStatus.on,
+    onGuidePointer: guidePointer.on,
 
     accounts: {
       status: async () => ({
         google: state.google.connected,
         googleEmail: state.google.email,
-        credentialsConfigured: state.google.credentialsConfigured
+        credentialsConfigured: state.google.credentialsConfigured,
+        classroom: false
       }),
       connect: async () => record('accounts.connect'),
       disconnect: async () => record('accounts.disconnect')
@@ -222,6 +247,168 @@ export function createMockAmbient(initial: Partial<MockState> = {}) {
       record('chat', message, history)
       return { reply: `Mock reply to: ${message}`, actions: [], changed: false }
     },
+    session: {
+      get: async () => state.session,
+      start: async (taskId: string) => {
+        record('session.start', taskId)
+        const task = state.tasks.find((item) => item.id === taskId)
+        const view: SessionView = {
+          workspace: {
+            id: `ws-${taskId}`,
+            title: task?.title ?? 'Session',
+            kind: 'assignment',
+            taskId,
+            folder: null,
+            status: 'open',
+            summary: [],
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          },
+          items: [],
+          steps: [],
+          task: task ? { id: task.id, title: task.title, deadline: task.deadline } : null
+        }
+        state.session = { view, choose: null, open: [{ id: view.workspace.id, title: view.workspace.title }] }
+        sessionChanged.emit(state.session)
+        return view
+      },
+      resume: async (id: string) => {
+        record('session.resume', id)
+        const found = state.session.open.find((item) => item.id === id)
+        const view: SessionView =
+          state.session.view?.workspace.id === id
+            ? state.session.view
+            : {
+                workspace: {
+                  id,
+                  title: found?.title ?? 'Session',
+                  kind: 'assignment',
+                  taskId: null,
+                  folder: null,
+                  status: 'open',
+                  summary: [],
+                  createdAt: new Date().toISOString(),
+                  updatedAt: new Date().toISOString()
+                },
+                items: [],
+                steps: [],
+                task: null
+              }
+        state.session = { view, choose: null, open: state.session.open.length > 0 ? state.session.open : [{ id, title: view.workspace.title }] }
+        sessionChanged.emit(state.session)
+        return view
+      },
+      hide: async () => {
+        record('session.hide')
+        state.session = { ...state.session, view: null, choose: null }
+        sessionChanged.emit(state.session)
+        return state.session
+      },
+      addItem: async (workspaceId: string, text: string) => {
+        record('session.addItem', workspaceId, text)
+        if (state.session.view && state.session.view.workspace.id === workspaceId) {
+          const item = {
+            id: `item-${state.session.view.items.length + 1}`,
+            workspaceId,
+            kind: (text.startsWith('/') || text.startsWith('~') ? 'file' : 'note') as 'file' | 'note',
+            sourceRef: text,
+            title: text.slice(0, 80),
+            snippet: text.slice(0, 280),
+            body: text,
+            addedBy: 'user' as const,
+            removed: false,
+            createdAt: new Date().toISOString()
+          }
+          state.session = {
+            ...state.session,
+            view: { ...state.session.view, items: [...state.session.view.items, item] }
+          }
+          sessionChanged.emit(state.session)
+        }
+        return state.session.view!
+      },
+      removeItem: async (itemId: string) => {
+        record('session.removeItem', itemId)
+        if (state.session.view) {
+          state.session = {
+            ...state.session,
+            view: { ...state.session.view, items: state.session.view.items.filter((item) => item.id !== itemId) }
+          }
+          sessionChanged.emit(state.session)
+        }
+        return state.session
+      },
+      accept: async (workspaceId: string) => {
+        record('session.accept', workspaceId)
+        return state.session.view!
+      },
+      startKit: async (workspaceId: string) => {
+        record('session.startKit', workspaceId)
+        return state.session.view!
+      },
+      openBrief: async (workspaceId: string) => {
+        record('session.openBrief', workspaceId)
+        return state.session
+      },
+      compose: async (workspaceId: string) => {
+        record('session.compose', workspaceId)
+        return state.session
+      },
+      linkFolder: async (workspaceId: string) => {
+        record('session.linkFolder', workspaceId)
+        return state.session.view ?? state.session
+      },
+      onChanged: sessionChanged.on
+    },
+    actions: {
+      proposed: async () => [...state.proposed],
+      approve: async (id: string) => {
+        record('actions.approve', id)
+        const found = state.proposed.find((item) => item.id === id)
+        state.proposed = state.proposed.filter((item) => item.id !== id)
+        actionsChanged.emit([...state.proposed])
+        return { result: found ? { said: found.preview, status: 'done' } : null, proposed: [...state.proposed] }
+      },
+      reject: async (id: string) => {
+        record('actions.reject', id)
+        state.proposed = state.proposed.filter((item) => item.id !== id)
+        actionsChanged.emit([...state.proposed])
+        return [...state.proposed]
+      },
+      cancelProposed: async () => {
+        record('actions.cancelProposed')
+        state.proposed = []
+        actionsChanged.emit([])
+        return []
+      },
+      undoLast: async () => {
+        record('actions.undoLast')
+        const preview = state.lastReversible
+        state.lastReversible = null
+        return { said: preview ? 'Undone.' : 'Nothing to undo.', preview }
+      },
+      lastReversible: async () => state.lastReversible,
+      onChanged: actionsChanged.on
+    },
+    skips: async () => [...state.skips],
+    briefing: async () => buildBriefing(state.tasks),
+    courses: {
+      list: async () => [...state.courses],
+      add: async (title: string, folder?: string) => {
+        record('courses.add', title, folder)
+        return [...state.courses]
+      },
+      remove: async (id: string) => {
+        record('courses.remove', id)
+        state.courses = state.courses.filter((course) => course.id !== id)
+        return [...state.courses]
+      },
+      reindex: async (id: string) => {
+        record('courses.reindex', id)
+        return { files: 0, chunks: 0, errors: [] }
+      }
+    },
+
     getChatHistory: async () => [...state.chatHistory],
     saveChatHistory: async (turns: ChatTurn[]) => {
       state.chatHistory = turns
@@ -418,7 +605,16 @@ export function createMockAmbient(initial: Partial<MockState> = {}) {
       configChanged: configChanged.emit,
       syncStatus: syncStatus.emit,
       screenStatus: screenStatus.emit,
+      guidePointer: guidePointer.emit,
       overlayExpanded: overlayExpanded.emit,
+      actionsChanged: (proposed: ActionPreview[]) => {
+        state.proposed = proposed
+        actionsChanged.emit(proposed)
+      },
+      sessionChanged: (session: SessionState) => {
+        state.session = session
+        sessionChanged.emit(session)
+      },
       quickAddOpened: () => quickAddOpened.emit(),
       quickAddShortcut: () => quickAddShortcut.emit(),
       quickAddHold: quickAddHold.emit,

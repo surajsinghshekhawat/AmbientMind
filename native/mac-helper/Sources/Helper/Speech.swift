@@ -42,6 +42,31 @@ enum LiveSpeech {
       reply(.success(["cancelled": true]))
     }
   }
+
+  /// On-device reply. Off until the app asks; never streams audio anywhere.
+  static func say(_ params: [String: Any], _ reply: Reply) {
+    guard let text = params["text"] as? String else {
+      return reply(.failure(HelperError("bad_request", "text is required")))
+    }
+    let clipped = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(280))
+    if clipped.isEmpty { return reply(.success(["spoken": false])) }
+    DispatchQueue.main.async {
+      SpeechOut.speak(clipped)
+    }
+    reply(.success(["spoken": true]))
+  }
+}
+
+/// Local voices only. Held so overlapping replies replace rather than stack.
+enum SpeechOut {
+  private static let synth = AVSpeechSynthesizer()
+
+  static func speak(_ text: String) {
+    synth.stopSpeaking(at: .immediate)
+    let utterance = AVSpeechUtterance(string: text)
+    utterance.rate = AVSpeechUtteranceDefaultSpeechRate
+    synth.speak(utterance)
+  }
 }
 
 @available(macOS 26, *)

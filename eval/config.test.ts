@@ -38,6 +38,17 @@ test('text is trimmed on save, and the wrong type cannot reset the whole config'
   assert.equal(config.overlayCorner, 'top-left')
 })
 
+test('Help & chat model is blank by default and empty stays empty', () => {
+  assert.equal(DEFAULT_CONFIG.ollamaModel, 'qwen3:4b-instruct-2507-q4_K_M')
+  assert.equal(DEFAULT_CONFIG.ollamaChatModel, '')
+  assert.equal(sanitizeConfig({}).ollamaChatModel, '')
+  assert.equal(sanitizeConfig({ ollamaChatModel: '  qwen3:8b  ' }).ollamaChatModel, 'qwen3:8b')
+  assert.equal(sanitizeConfig({ ollamaChatModel: '   ' }).ollamaChatModel, '')
+  assert.equal(sanitizeConfig({ ollamaChatModel: 42 as never }).ollamaChatModel, '')
+  // Empty extract still falls back to the paper default; Help must not.
+  assert.equal(sanitizeConfig({ ollamaModel: '' }).ollamaModel, DEFAULT_CONFIG.ollamaModel)
+})
+
 test('launch at login is off until the user turns it on', () => {
   assert.equal(DEFAULT_CONFIG.launchAtLogin, false)
   assert.equal(sanitizeConfig({}).launchAtLogin, false)

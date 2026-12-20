@@ -3,7 +3,7 @@
  * Settings. Google's own message is kept (the scope check matches on it), the
  * JSON around it is not.
  */
-export function describeGoogleError(service: 'Gmail' | 'Calendar', status: number, body: string): string {
+export function describeGoogleError(service: 'Gmail' | 'Calendar' | 'Classroom', status: number, body: string): string {
   const said = googleMessage(body)
   if (status === 429 || /rate limit|quota/i.test(said)) {
     return `${service}: Google is limiting requests for now; it will try again later`

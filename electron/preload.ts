@@ -1,5 +1,11 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { IPC } from '@shared/ipc'
+import type { ActionPreview } from '@shared/actions'
+import type { DailyBriefing } from '@shared/briefing'
+import type { GuidePointer } from '@shared/axFrames'
+import type { SessionState, SessionView } from '@shared/session'
+import type { Course } from '@shared/fileIndex'
+import type { SkipEntry } from '@shared/skipLog'
 import type {
   AppleSourcesStatus,
   ChatReply,
@@ -82,11 +88,20 @@ const api = {
     }
   },
 
+  onGuidePointer: (handler: (target: GuidePointer | null) => void): (() => void) => {
+    const listener = (_event: unknown, target: GuidePointer | null) => handler(target)
+    ipcRenderer.on(IPC.GuidePointer, listener)
+    return () => {
+      ipcRenderer.off(IPC.GuidePointer, listener)
+    }
+  },
+
   accounts: {
     status: (): Promise<{
       google: boolean
       googleEmail: string | null
       credentialsConfigured: boolean
+      classroom: boolean
     }> => ipcRenderer.invoke(IPC.GetAccountStatus),
     connect: () => ipcRenderer.invoke(IPC.ConnectGoogle),
     disconnect: () => ipcRenderer.invoke(IPC.DisconnectGoogle)
@@ -103,6 +118,55 @@ const api = {
   stopChat: () => ipcRenderer.send(IPC.ChatStop),
   chat: (message: string, history: ChatTurn[]): Promise<ChatReply> =>
     ipcRenderer.invoke(IPC.ChatSend, message, history),
+
+  session: {
+    get: (): Promise<SessionState> => ipcRenderer.invoke(IPC.SessionGet),
+    start: (taskId: string): Promise<SessionView> => ipcRenderer.invoke(IPC.SessionStart, taskId),
+    resume: (id: string): Promise<SessionView> => ipcRenderer.invoke(IPC.SessionResume, id),
+    hide: (): Promise<SessionState> => ipcRenderer.invoke(IPC.SessionHide),
+    addItem: (workspaceId: string, text: string): Promise<SessionView> =>
+      ipcRenderer.invoke(IPC.SessionAddItem, workspaceId, text),
+    removeItem: (itemId: string): Promise<SessionState> => ipcRenderer.invoke(IPC.SessionRemoveItem, itemId),
+    accept: (workspaceId: string): Promise<SessionView> => ipcRenderer.invoke(IPC.SessionAccept, workspaceId),
+    startKit: (workspaceId: string): Promise<SessionView> => ipcRenderer.invoke(IPC.SessionStartKit, workspaceId),
+    openBrief: (workspaceId: string): Promise<SessionState> => ipcRenderer.invoke(IPC.SessionOpenBrief, workspaceId),
+    compose: (workspaceId: string): Promise<SessionState> => ipcRenderer.invoke(IPC.SessionCompose, workspaceId),
+    linkFolder: (workspaceId: string): Promise<SessionView | SessionState> =>
+      ipcRenderer.invoke(IPC.SessionSetFolder, workspaceId),
+    onChanged: (handler: (state: SessionState) => void): (() => void) => {
+      const listener = (_event: unknown, state: SessionState) => handler(state)
+      ipcRenderer.on(IPC.SessionChanged, listener)
+      return () => {
+        ipcRenderer.off(IPC.SessionChanged, listener)
+      }
+    }
+  },
+
+  actions: {
+    proposed: (): Promise<ActionPreview[]> => ipcRenderer.invoke(IPC.GetProposedActions),
+    approve: (id: string): Promise<{ result: { said: string; status: string } | null; proposed: ActionPreview[] }> =>
+      ipcRenderer.invoke(IPC.ApproveAction, id),
+    reject: (id: string): Promise<ActionPreview[]> => ipcRenderer.invoke(IPC.RejectAction, id),
+    cancelProposed: (): Promise<ActionPreview[]> => ipcRenderer.invoke(IPC.CancelProposedActions),
+    undoLast: (): Promise<{ said: string; preview: ActionPreview | null }> => ipcRenderer.invoke(IPC.UndoLastAction),
+    lastReversible: (): Promise<ActionPreview | null> => ipcRenderer.invoke(IPC.GetLastReversible),
+    onChanged: (handler: (proposed: ActionPreview[]) => void): (() => void) => {
+      const listener = (_event: unknown, proposed: ActionPreview[]) => handler(proposed)
+      ipcRenderer.on(IPC.ActionsChanged, listener)
+      return () => {
+        ipcRenderer.off(IPC.ActionsChanged, listener)
+      }
+    }
+  },
+  skips: (): Promise<SkipEntry[]> => ipcRenderer.invoke(IPC.GetSkipLog),
+  briefing: (): Promise<DailyBriefing> => ipcRenderer.invoke(IPC.GetBriefing),
+  courses: {
+    list: (): Promise<Course[]> => ipcRenderer.invoke(IPC.GetCourses),
+    add: (title: string, folder?: string): Promise<Course[]> => ipcRenderer.invoke(IPC.AddCourse, title, folder),
+    remove: (id: string): Promise<Course[]> => ipcRenderer.invoke(IPC.RemoveCourse, id),
+    reindex: (id: string): Promise<{ files: number; chunks: number; errors: string[] }> =>
+      ipcRenderer.invoke(IPC.ReindexCourse, id)
+  },
   getChatHistory: (): Promise<ChatTurn[]> => ipcRenderer.invoke(IPC.GetChatHistory),
   saveChatHistory: (turns: ChatTurn[]): Promise<ChatTurn[]> =>
     ipcRenderer.invoke(IPC.SaveChatHistory, turns),

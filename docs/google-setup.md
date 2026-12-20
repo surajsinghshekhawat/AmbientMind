@@ -1,4 +1,4 @@
-# Connecting Google (Gmail + Calendar)
+# Connecting Google (Gmail, Calendar, Classroom)
 
 AmbientMind talks to Google directly from your machine, so you need your own
 OAuth client. This takes about ten minutes and costs nothing.
@@ -9,6 +9,7 @@ OAuth client. This takes about ten minutes and costs nothing.
 2. Under **APIs & Services → Library**, enable:
    - **Gmail API**
    - **Google Calendar API**
+   - **Google Classroom API** (assignments with due dates become tasks; no Drive)
 
 ## 2. Configure the consent screen
 
@@ -21,6 +22,12 @@ OAuth client. This takes about ten minutes and costs nothing.
    - `https://www.googleapis.com/auth/calendar.app.created`: only needed for
      recurring rules on Google Calendar (below). It reaches only calendars
      AmbientMind creates, never your own.
+   - Classroom, read-only (tick these if you use Google Classroom):
+     `classroom.courses.readonly`, `classroom.coursework.me.readonly`,
+     `classroom.announcements.readonly`, `classroom.courseworkmaterials.readonly`,
+     `classroom.student-submissions.me.readonly`.
+     **Not** `drive.readonly`. Materials titles can be listed; files in Drive
+     are never opened.
 4. Under **Audience → Test users**, **add your own Google account**. This is
    the step people miss; without it the consent screen refuses to complete.
 
@@ -67,10 +74,17 @@ Settings → **Sources** → **Connect** (or onboarding's Sources step). Your
 browser opens Google's consent page.
 
 **Tick every box on that page.** Google shows each permission as a separate
-checkbox, unticked by default for Gmail and Calendar. If you continue without
-ticking them, sign-in succeeds but AmbientMind can't read anything; it now
-refuses such a sign-in, revokes it and says "Google signed in without access to
-Gmail and Calendar." Disconnect, connect again, and tick both boxes.
+checkbox, unticked by default for Gmail, Calendar and Classroom. If you continue
+without ticking Gmail and Calendar, sign-in succeeds but AmbientMind can't read
+anything; it now refuses such a sign-in, revokes it and says "Google signed in
+without access to Gmail and Calendar." Disconnect, connect again, and tick those
+boxes. Classroom is optional: if your college admin blocks the app, AmbientMind
+still signs in for mail and calendar, and reads Classroom *notification emails*
+instead of the Classroom API.
+
+Testing OAuth clients issue refresh tokens that **expire after 7 days**. When
+Settings says Google sign-in expired, disconnect and connect again. A published
+app in production does not have that 7-day limit.
 
 Tokens are encrypted with the OS keystore (Keychain on macOS, DPAPI on Windows)
 and written to `secrets.json` in the same folder. Runs from the repo use a mock
@@ -91,6 +105,12 @@ Google doesn't add a scope to an existing grant silently.
   history is trimmed off. Access is read-only; nothing is ever sent or modified.
 - **Calendar**: events in the next 48 hours from your primary calendar. Each
   becomes a "prepare for…" task due an hour before it starts.
+- **Classroom**: published coursework with a due date becomes a task **in
+  code** (no model). Already-submitted work is skipped. Announcements go
+  through the existing extractor and the authority gate. Drive is never
+  requested. If Classroom scopes are missing, Gmail from
+  `classroom.google.com` is parsed instead, and Classroom notification emails
+  are not double-imported when the API is connected.
 
 Message bodies go to the model on this machine: Apple Intelligence when it's on
 and the message fits, otherwise the project's Ollama on `127.0.0.1`. Settings →

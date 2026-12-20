@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { isScreenCaptureIntent } from '../shared/voiceIntent'
+import { isScreenCaptureIntent, parseVoiceCommand, routeVoice } from '../shared/voiceIntent'
 
 test('recognises the phrasing from the product ask', () => {
   assert.equal(
@@ -61,4 +61,45 @@ test('the word "screen" in a task is not a capture', () => {
   ]) {
     assert.equal(isScreenCaptureIntent(phrase), false, phrase)
   }
+})
+
+test('the orchestrator sends help and resume to a session', () => {
+  assert.deepEqual(routeVoice('help me with DBMS'), { kind: 'session', intent: 'start', target: 'DBMS' })
+  assert.deepEqual(routeVoice('resume the lab report'), { kind: 'session', intent: 'resume', target: 'lab report' })
+  assert.equal(routeVoice('help me start').kind, 'session')
+})
+
+test('where-is and error questions are screen help, not a new task', () => {
+  assert.equal(routeVoice('where is Export?').kind, 'screen-help')
+  assert.equal(routeVoice('what does this error mean?').kind, 'screen-help')
+})
+
+test('open a URL or path is an action, not an add', () => {
+  const url = routeVoice('open https://example.com/brief.pdf')
+  assert.equal(url.kind, 'open')
+  if (url.kind !== 'open') return
+  assert.equal(url.open.kind, 'open_url')
+  const file = routeVoice('open ~/Papers/brief.pdf')
+  assert.equal(file.kind, 'open')
+})
+
+test('mark done and snooze are instant grammar', () => {
+  assert.deepEqual(parseVoiceCommand('mark done'), { type: 'done', query: '' })
+  assert.deepEqual(parseVoiceCommand('mark the report done'), { type: 'done', query: 'report' })
+  assert.deepEqual(parseVoiceCommand("that's done"), { type: 'done', query: '' })
+  assert.deepEqual(parseVoiceCommand('hide that until tomorrow'), { type: 'snooze', query: '', when: 'tomorrow' })
+  assert.deepEqual(parseVoiceCommand('snooze DBMS until Friday'), { type: 'snooze', query: 'DBMS', when: 'Friday' })
+  assert.deepEqual(parseVoiceCommand('open the brief'), { type: 'open-brief' })
+  assert.deepEqual(parseVoiceCommand('undo that'), { type: 'undo' })
+  assert.deepEqual(parseVoiceCommand('brief me'), { type: 'briefing' })
+  assert.equal(routeVoice('mark done').kind, 'command')
+  assert.equal(routeVoice('open the brief').kind, 'command')
+  assert.equal(routeVoice('undo').kind, 'command')
+})
+
+test('plain tasks still add, including finish-by wording', () => {
+  assert.equal(routeVoice('buy milk tomorrow').kind, 'add')
+  assert.equal(routeVoice('finish the vendor questionnaire by Thursday').kind, 'add')
+  assert.equal(routeVoice('email Sarah the budget').kind, 'add')
+  assert.equal(routeVoice("what's on my screen").kind, 'screen-capture')
 })

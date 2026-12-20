@@ -5,6 +5,7 @@ import { similarity } from '@shared/similarity'
 import { sortByUrgency } from '@shared/urgency'
 import { formatPromptTime } from '@shared/promptTime'
 import type { ChatTurn, Task, TaskPriority } from '@shared/types'
+import { parseOpenRequest } from '@shared/actions'
 import { CHAT_ACTIONS, CHAT_KINDS, CHAT_SCHEMA, buildChatSystem } from '../../prompts/chat'
 import { buildAboutBlock } from '../../prompts/taskExtraction'
 import { generate } from './ai'
@@ -66,6 +67,8 @@ export type ResolvedAction =
   | { kind: 'done' | 'reopen' | 'delete'; task: Task }
   | { kind: 'snooze'; task: Task; until: string }
   | { kind: 'repeat'; title: string; weekdays: number[]; time: string; priority: TaskPriority }
+  | { kind: 'open_url'; url: string }
+  | { kind: 'open_path'; path: string }
   | { kind: 'failed'; reason: string }
 
 export interface ChatContext {
@@ -338,9 +341,26 @@ export function resolveActions(rawActions: unknown[], context: ChatContext, open
         resolved.push({ kind: 'repeat', title: rule.title, weekdays: rule.weekdays, time: rule.time, priority: raw.priority ?? 'medium' })
         break
       }
+      case 'open': {
+        const target = parseOpenRequest(`open ${raw.title ?? ''} ${raw.task ?? ''}`) ?? parseOpenRequest(context.message)
+        if (!target) {
+          resolved.push({ kind: 'failed', reason: 'I need a file or a link to open.' })
+          break
+        }
+        resolved.push(target)
+        break
+      }
     }
   }
   return resolved
+}
+
+function withOpens(actions: ResolvedAction[], message: string): ResolvedAction[] {
+  const extra = parseOpenRequest(message)
+  if (!extra) return actions
+  if (actions.some((action) => action.kind === extra.kind)) return actions
+  const rest = actions.filter((action) => action.kind !== 'add' || !/\bopen\b/i.test(action.title))
+  return [...rest, extra].slice(0, MAX_ACTIONS)
 }
 
 async function askForPlan(system: string, user: string, signal?: AbortSignal): Promise<z.infer<typeof RawPlan> | null> {
@@ -369,15 +389,15 @@ export async function planChat(context: ChatContext): Promise<ChatPlan> {
     plan.kind === 'change' && !asking ? resolveActions(plan.actions ?? [], context, open, done) : []
 
   const first = await askForPlan(system, user, context.signal)
-  if (!first) return { actions: [], reply: UNPARSEABLE }
-  const actions = resolve(first)
+  if (!first) return { actions: withOpens([], context.message), reply: UNPARSEABLE }
+  const actions = withOpens(resolve(first), context.message)
   const reply = first.reply?.trim() ?? ''
   if (actions.length > 0 || asking || !CLAIMS_CHANGE.test(reply)) return { actions, reply }
 
   // It says it changed something but listed nothing: ask once more, then be honest.
   const nudge = `${user}\n(Your last answer said "${reply}" but changed nothing. If that was a request for a change, answer with kind "change" and the actions.)`
   const second = await askForPlan(system, nudge, context.signal)
-  const retried = second ? resolve(second) : []
+  const retried = withOpens(second ? resolve(second) : [], context.message)
   if (retried.length > 0) return { actions: retried, reply: second?.reply?.trim() ?? '' }
   return { actions: [], reply: NOTHING_CHANGED }
 }

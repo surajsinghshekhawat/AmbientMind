@@ -13,7 +13,10 @@ let package = Package(
       swiftSettings: [.swiftLanguageMode(.v5)],
       // FoundationModels ships with macOS 26; weak, so the helper still
       // starts on 14 and 15 and simply reports the model unavailable.
-      linkerSettings: [.unsafeFlags(["-Xlinker", "-weak_framework", "-Xlinker", "FoundationModels"])]
+      linkerSettings: [
+        .linkedFramework("PDFKit"),
+        .unsafeFlags(["-Xlinker", "-weak_framework", "-Xlinker", "FoundationModels"])
+      ]
     )
   ]
 )

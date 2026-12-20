@@ -1,10 +1,13 @@
-import { describeRule } from '@shared/recurrence'
+import type { ActionPreview, ActionRequest } from '@shared/actions'
+import { parseBriefingQuery, formatBriefing, buildBriefing } from '@shared/briefing'
 import { describeDecisions } from '@shared/decisions'
 import type { ChatReply, ChatTurn } from '@shared/types'
-import { planChat, spokenTime, type ResolvedAction } from './chatPlan'
-import { recallDecisions, recordDecision } from './decisionStore'
-import { addRule } from './ruleStore'
-import { addTask, deleteTask, listActive, setStatus, snoozeTask, updateTask } from './taskStore'
+import { parseUndoQuery, submit, undoLast } from './actions'
+import { planChat, type ResolvedAction } from './chatPlan'
+import { recallDecisions } from './decisionStore'
+import { helpToChatReply, startFromQuery } from './session'
+import { listActive } from './taskStore'
+import { parseHelpQuery } from '@shared/session'
 
 /**
  * What the user already settled about whatever they just asked about.
@@ -19,61 +22,58 @@ function digestDecisions(message: string): string {
   return `\nAlready decided about this:\n${lines.join('\n')}\n`
 }
 
-function due(deadline: string | null | undefined): string {
-  return deadline ? ` for ${spokenTime(deadline)}` : ''
+function toRequest(action: Exclude<ResolvedAction, { kind: 'failed' }>): ActionRequest {
+  const reason = 'Asked in chat'
+  switch (action.kind) {
+    case 'add':
+      return { kind: 'task_add', payload: { title: action.title, deadline: action.deadline, priority: action.priority }, reason }
+    case 'update':
+      return {
+        kind: 'task_update',
+        payload: { taskId: action.task.id, title: action.task.title, patch: action.patch },
+        reason
+      }
+    case 'done':
+      return {
+        kind: 'task_done',
+        payload: { taskId: action.task.id, title: action.task.title, source: action.task.source },
+        reason
+      }
+    case 'reopen':
+      return { kind: 'task_reopen', payload: { taskId: action.task.id, title: action.task.title }, reason }
+    case 'delete':
+      return {
+        kind: 'task_delete',
+        payload: { taskId: action.task.id, title: action.task.title, source: action.task.source },
+        reason
+      }
+    case 'snooze':
+      return {
+        kind: 'task_snooze',
+        payload: { taskId: action.task.id, title: action.task.title, source: action.task.source, until: action.until },
+        reason
+      }
+    case 'repeat':
+      return {
+        kind: 'task_repeat',
+        payload: { title: action.title, weekdays: action.weekdays, time: action.time, priority: action.priority },
+        reason
+      }
+    case 'open_url':
+      return { kind: 'open_url', payload: { url: action.url }, reason }
+    case 'open_path':
+      return { kind: 'open_path', payload: { path: action.path }, reason }
+  }
 }
 
-/** Carries out one change and says what happened, in words for the user. */
-export function perform(action: ResolvedAction): { said: string; changed: boolean } {
-  switch (action.kind) {
-    case 'add': {
-      const task = addTask({ title: action.title, deadline: action.deadline, priority: action.priority, source: 'chat' })
-      return { said: `Added "${task.title}"${due(task.deadline)}.`, changed: true }
-    }
-    case 'update': {
-      updateTask(action.task.id, action.patch)
-      const title = action.patch.title ?? action.task.title
-      if (action.patch.deadline) return { said: `Moved "${title}" to ${spokenTime(action.patch.deadline)}.`, changed: true }
-      if (action.patch.priority) return { said: `"${title}" is now ${action.patch.priority}.`, changed: true }
-      return { said: `Renamed it to "${title}".`, changed: true }
-    }
-    case 'done':
-      setStatus(action.task.id, 'done')
-      // Acting through chat is still the user deciding, so it is remembered
-      // the same way as clicking the overlay.
-      recordDecision({ kind: 'completed', title: action.task.title, source: action.task.source })
-      return { said: `Marked "${action.task.title}" done.`, changed: true }
-    case 'reopen':
-      setStatus(action.task.id, 'pending')
-      return { said: `"${action.task.title}" is back on your list.`, changed: true }
-    case 'delete':
-      deleteTask(action.task.id)
-      recordDecision({ kind: 'deleted', title: action.task.title, source: action.task.source })
-      return { said: `Deleted "${action.task.title}".`, changed: true }
-    case 'snooze':
-      snoozeTask(action.task.id, action.until)
-      recordDecision({
-        kind: 'snoozed',
-        title: action.task.title,
-        source: action.task.source,
-        detail: action.until.slice(0, 16).replace('T', ' ')
-      })
-      return { said: `Hid "${action.task.title}" until ${spokenTime(action.until)}.`, changed: true }
-    case 'repeat': {
-      const rule = addRule({
-        title: action.title,
-        weekdays: action.weekdays,
-        time: action.time,
-        priority: action.priority,
-        leadMinutes: 0,
-        enabled: true,
-        source: 'explicit'
-      })
-      return { said: `"${rule.title}" now repeats ${describeRule(rule)}.`, changed: true }
-    }
-    case 'failed':
-      return { said: action.reason, changed: false }
-  }
+/** Carries out one change through the action registry. Auto kinds run; Ask kinds wait. */
+export async function perform(
+  action: ResolvedAction
+): Promise<{ said: string; changed: boolean; pending?: ActionPreview }> {
+  if (action.kind === 'failed') return { said: action.reason, changed: false }
+  const result = await submit(toRequest(action))
+  if (result.status === 'proposed') return { said: result.said, changed: false, pending: result.preview }
+  return { said: result.said, changed: result.status === 'done' }
 }
 
 export interface ChatOptions {
@@ -84,6 +84,18 @@ export interface ChatOptions {
 }
 
 export async function runChat(message: string, history: ChatTurn[], options: ChatOptions = {}): Promise<ChatReply> {
+  if (parseUndoQuery(message)) {
+    const result = await undoLast()
+    return { reply: result.said, actions: result.preview ? [result.said] : [], changed: Boolean(result.preview) }
+  }
+  if (parseBriefingQuery(message)) {
+    const text = formatBriefing(buildBriefing(listActive()))
+    return { reply: text, actions: [], changed: false }
+  }
+  if (parseHelpQuery(message)) {
+    return helpToChatReply(await startFromQuery(message, listActive()))
+  }
+
   const plan = await planChat({
     message,
     history,
@@ -103,10 +115,17 @@ export async function runChat(message: string, history: ChatTurn[], options: Cha
   // window lists the changes; the reply carries only what went wrong.
   const problems: string[] = []
   const performed: string[] = []
+  const pending: ActionPreview[] = []
   for (const action of plan.actions) {
-    const result = perform(action)
-    if (result.changed) performed.push(result.said)
+    const result = await perform(action)
+    if (result.pending) pending.push(result.pending)
+    else if (result.changed) performed.push(result.said)
     else problems.push(result.said)
   }
-  return { reply: problems.join(' '), actions: performed, changed: performed.length > 0 }
+  return {
+    reply: problems.join(' '),
+    actions: [...performed, ...pending.map((item) => item.preview + '. Confirm in the overlay.')],
+    changed: performed.length > 0,
+    ...(pending.length > 0 ? { pending } : {})
+  }
 }

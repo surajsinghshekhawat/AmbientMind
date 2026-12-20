@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { Check as CheckIcon, MessageCircle, Plus, Search, Settings, TriangleAlert, X } from 'lucide-react'
+import { CalendarDays, Check as CheckIcon, CircleHelp, MessageCircle, Plus, Search, Settings, TriangleAlert, Undo2, X } from 'lucide-react'
+import type { ActionPreview } from '@shared/actions'
+import type { DailyBriefing } from '@shared/briefing'
+import type { SessionState } from '@shared/session'
+import type { SkipEntry } from '@shared/skipLog'
 import { findClashes } from '@shared/clash'
 import { ACTIVITY_LINE, orbLook, type Activity } from '@shared/orb'
 import { allClearLine, panelSections } from '@shared/panel'
@@ -13,6 +17,10 @@ import { Kbd } from '@/ui/Kbd'
 import { Orb } from '@/ui/Orb'
 import { StatusLine } from '@/ui/StatusLine'
 import { ToastRegion, useToast } from '@/ui/Toast'
+import { BriefingCard } from './BriefingCard'
+import { DryRunCard } from './DryRunCard'
+import { SessionPanel } from './SessionPanel'
+import { SkipList } from './SkipList'
 import { TaskRow, type RowActions, type RowView } from './TaskRow'
 
 export interface PanelProps {
@@ -73,11 +81,20 @@ export function Panel(props: PanelProps) {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [snoozingId, setSnoozingId] = useState<string | null>(null)
   const [showAllLater, setShowAllLater] = useState(false)
+  const [proposed, setProposed] = useState<ActionPreview[]>([])
+  const [session, setSession] = useState<SessionState>({ view: null, choose: null, open: [] })
+  const [briefing, setBriefing] = useState<DailyBriefing | null>(null)
+  const [skips, setSkips] = useState<SkipEntry[]>([])
+  const [canUndo, setCanUndo] = useState(false)
+  const [showBriefing, setShowBriefing] = useState(false)
+  const [showSkips, setShowSkips] = useState(false)
 
   const rootRef = useRef<HTMLDivElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
 
+  const choosing = Boolean(session.choose && session.choose.length > 0)
+  const sessionActive = Boolean(session.view || choosing)
   const sections = useMemo(() => panelSections(tasks, now, query), [tasks, now, query])
   const clash = useMemo(() => findClashes(tasks, { now })[0] ?? null, [tasks, now])
   const attention = Boolean(health && !health.ok)
@@ -103,6 +120,27 @@ export function Panel(props: PanelProps) {
   useEffect(() => {
     if (props.autoFocus !== false) rootRef.current?.focus({ preventScroll: true })
   }, [props.autoFocus])
+
+  useEffect(() => {
+    void window.ambient.actions.proposed().then(setProposed)
+    return window.ambient.actions.onChanged(setProposed)
+  }, [])
+
+  const refreshExtras = useCallback(() => {
+    void window.ambient.briefing().then(setBriefing)
+    void window.ambient.skips().then(setSkips)
+    void window.ambient.actions.lastReversible().then((item) => setCanUndo(Boolean(item)))
+  }, [])
+
+  useEffect(() => {
+    refreshExtras()
+    return window.ambient.onTasksChanged(() => refreshExtras())
+  }, [refreshExtras])
+
+  useEffect(() => {
+    void window.ambient.session.get().then(setSession)
+    return window.ambient.session.onChanged(setSession)
+  }, [])
 
   // The window is exactly as tall as the content; main caps it at the screen.
   useLayoutEffect(() => {
@@ -188,7 +226,8 @@ export function Panel(props: PanelProps) {
       setEditingId(null)
       rootRef.current?.focus()
     },
-    accept: (task) => void window.ambient.acceptTask(task.id).then(onTasks)
+    accept: (task) => void window.ambient.acceptTask(task.id).then(onTasks),
+    help: (task) => void window.ambient.session.start(task.id)
   }
 
   const acceptAll = () => {
@@ -209,7 +248,18 @@ export function Panel(props: PanelProps) {
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const meta = event.metaKey || event.ctrlKey
     if (meta && event.key.toLowerCase() === 'z') {
-      if (toast.runAction()) event.preventDefault()
+      if (toast.runAction()) {
+        event.preventDefault()
+        return
+      }
+      if (canUndo) {
+        event.preventDefault()
+        void window.ambient.actions.undoLast().then((result) => {
+          toast.show({ message: result.said })
+          void window.ambient.getTasks().then(onTasks)
+          refreshExtras()
+        })
+      }
       return
     }
     if (meta && event.key.toLowerCase() === 'f') {
@@ -268,7 +318,9 @@ export function Panel(props: PanelProps) {
         break
       }
       case 'Escape':
-        if (snoozingId) setSnoozingId(null)
+        if (proposed.length > 0) void window.ambient.actions.cancelProposed()
+        else if (sessionActive) void window.ambient.session.hide()
+        else if (snoozingId) setSnoozingId(null)
         else if (openId) setOpenId(null)
         else if (query || searching) closeSearch()
         else onCollapse()
@@ -308,7 +360,13 @@ export function Panel(props: PanelProps) {
   const announcement = selectedIndex >= 0 ? `${rows[selectedIndex]!.title}, ${selectedIndex + 1} of ${rows.length}` : ''
 
   const nothingOpen =
-    view === 'open' && rows.length === 0 && recurrence.length === 0 && !attention && !clash
+    view === 'open' &&
+    rows.length === 0 &&
+    recurrence.length === 0 &&
+    !attention &&
+    !clash &&
+    proposed.length === 0 &&
+    !sessionActive
 
   return (
     <div
@@ -327,7 +385,10 @@ export function Panel(props: PanelProps) {
       <div className="flex h-12 shrink-0 items-center gap-1.5 pr-2 pl-1.5">
         <button
           type="button"
-          onClick={onCollapse}
+          onClick={() => {
+            if (proposed.length > 0) void window.ambient.actions.cancelProposed()
+            onCollapse()
+          }}
           aria-label="Collapse (Esc)"
           title="Collapse (Esc)"
           className="focus-ring grid size-10 shrink-0 place-items-center rounded-full"
@@ -340,6 +401,43 @@ export function Panel(props: PanelProps) {
         </IconButton>
         <IconButton label={withKey('Capture', 'quickAdd')} onClick={() => window.ambient.quickAdd.open()}>
           <Plus />
+        </IconButton>
+        <IconButton
+          label="Today"
+          active={showBriefing}
+          onClick={() => {
+            setShowSkips(false)
+            setShowBriefing((open) => !open)
+            void window.ambient.briefing().then(setBriefing)
+          }}
+        >
+          <CalendarDays />
+        </IconButton>
+        {skips.length > 0 && (
+          <IconButton
+            label="Why wasn’t this added?"
+            active={showSkips}
+            onClick={() => {
+              setShowBriefing(false)
+              setShowSkips((open) => !open)
+              void window.ambient.skips().then(setSkips)
+            }}
+          >
+            <CircleHelp />
+          </IconButton>
+        )}
+        <IconButton
+          label="Undo last"
+          disabled={!canUndo}
+          onClick={() =>
+            void window.ambient.actions.undoLast().then((result) => {
+              toast.show({ message: result.said })
+              void window.ambient.getTasks().then(onTasks)
+              refreshExtras()
+            })
+          }
+        >
+          <Undo2 />
         </IconButton>
         <IconButton label={withKey('Ask', 'chat')} onClick={() => window.ambient.openChat()}>
           <MessageCircle />
@@ -381,7 +479,56 @@ export function Panel(props: PanelProps) {
 
       <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1.5 pb-1.5 [scrollbar-width:none]">
         <div className="flex flex-col gap-1">
-          {view === 'open' && attention && health && (
+          {proposed.length > 0 && (
+            <DryRunCard
+              actions={proposed}
+              onApprove={(id) =>
+                void window.ambient.actions.approve(id).then((result) => {
+                  if (result.result?.status === 'done') {
+                    toast.show({
+                      message: result.result.said,
+                      action: {
+                        label: 'Undo',
+                        run: () =>
+                          void window.ambient.actions.undoLast().then((undone) => {
+                            toast.show({ message: undone.said })
+                            void window.ambient.getTasks().then(onTasks)
+                            refreshExtras()
+                          })
+                      }
+                    })
+                    void window.ambient.getTasks().then(onTasks)
+                    refreshExtras()
+                  }
+                })
+              }
+              onReject={(id) => void window.ambient.actions.reject(id)}
+            />
+          )}
+
+          {showBriefing && briefing && <BriefingCard briefing={briefing} />}
+          {showSkips && <SkipList skips={skips} />}
+
+          {(sessionActive || session.open.length > 0) && (
+            <SessionPanel
+              state={session}
+              onStart={(id) => {
+                const resume = session.open.some((item) => item.id === id)
+                void (resume ? window.ambient.session.resume(id) : window.ambient.session.start(id))
+              }}
+              onResume={(id) => void window.ambient.session.resume(id)}
+              onHide={() => void window.ambient.session.hide()}
+              onRemoveItem={(id) => void window.ambient.session.removeItem(id)}
+              onAddItem={(workspaceId, text) => void window.ambient.session.addItem(workspaceId, text)}
+              onAccept={(id) => void window.ambient.session.accept(id).then(() => window.ambient.getTasks().then(onTasks))}
+              onStartKit={(id) => void window.ambient.session.startKit(id)}
+              onOpenBrief={(id) => void window.ambient.session.openBrief(id)}
+              onCompose={(id) => void window.ambient.session.compose(id)}
+              onLinkFolder={(id) => void window.ambient.session.linkFolder(id)}
+            />
+          )}
+
+          {!sessionActive && view === 'open' && attention && health && (
             <div className="mx-1 flex items-start gap-2.5 rounded-inner bg-fill px-2.5 py-2 hairline">
               <span className="mt-[5px] size-2 shrink-0 rounded-full bg-warning" />
               <p className="min-w-0 flex-1 text-small text-ink-2">
@@ -400,14 +547,14 @@ export function Panel(props: PanelProps) {
             </div>
           )}
 
-          {view === 'open' && clash && (
+          {!sessionActive && view === 'open' && clash && (
             <p className="mx-1 flex items-start gap-2 px-2.5 py-1 text-small text-ink-2">
               <TriangleAlert aria-hidden className="mt-px size-3.5 shrink-0 text-warning" />
               {clash.explanation}
             </p>
           )}
 
-          {view === 'open' && (
+          {!sessionActive && view === 'open' && (
             <>
               {sections.now.length > 0 && (
                 <Section title="Now">
@@ -491,7 +638,7 @@ export function Panel(props: PanelProps) {
             </>
           )}
 
-          {view !== 'open' && rows.length > 0 && (
+          {!sessionActive && view !== 'open' && rows.length > 0 && (
             <Section title={VIEW_LABEL[view]}>
               {rows.map((task) => (
                 <TaskRow key={task.id} {...rowProps(task)} />
@@ -509,7 +656,7 @@ export function Panel(props: PanelProps) {
               )}
             </div>
           )}
-          {view !== 'open' && rows.length === 0 && (
+          {!sessionActive && view !== 'open' && rows.length === 0 && (
             <p className="px-2.5 py-3 text-body text-ink-3">
               {view === 'done' ? 'Nothing finished yet today.' : 'Nothing snoozed.'}
             </p>

@@ -10,7 +10,7 @@ enum QaGuard {
   static let title = "AmbientMind QA"
 
   private static let refused: Set<String> = [
-    "speech.start", "speech.install", "context.focused", "capture.windowOCR", "capture.displayOCR", "contacts.me",
+    "speech.start", "speech.install", "speech.say", "context.focused", "ax.frames", "capture.windowOCR", "capture.displayOCR", "contacts.me",
   ]
   /// The app would steal your shortcuts from the AmbientMind you are using.
   private static let ignored: Set<String> = ["hotkey.set", "hotkey.clear"]

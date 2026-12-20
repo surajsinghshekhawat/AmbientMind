@@ -58,6 +58,7 @@ export interface RowActions {
   startEdit: (id: string) => void
   stopEdit: () => void
   accept: (task: Task) => void
+  help: (task: Task) => void
 }
 
 interface Props {
@@ -106,6 +107,12 @@ export function TaskRow({ task, now, view, selected, open, editing, snoozing, ac
   else if (view === 'snoozed') meta.push({ text: `Back ${when(task.snoozedUntil, now)}` })
   else if (task.deadline) meta.push({ text: formatDeadline(task.deadline, now), className: DUE_TONE[urgency] })
   if (suggested) meta.push({ text: `${confidenceLabel(task.confidence)} confidence` })
+  if (task.authority && task.authority !== 'trusted') {
+    meta.push({
+      text: task.authority === 'blocked' ? 'Not a trusted sender' : 'Unverified sender',
+      className: 'text-warning'
+    })
+  }
   meta.push({ text: SOURCE_LABEL[task.source] })
   if (task.people[0]) meta.push({ text: task.people[0] })
 
@@ -217,6 +224,13 @@ export function TaskRow({ task, now, view, selected, open, editing, snoozing, ac
               {quote.length > 280 ? `${quote.slice(0, 280)}…` : quote}
             </blockquote>
           )}
+          {task.authorityReasons && task.authorityReasons.length > 0 && (
+            <ul className="text-small text-warning">
+              {task.authorityReasons.map((reason) => (
+                <li key={reason}>{reason}</li>
+              ))}
+            </ul>
+          )}
           {task.people.length > 1 && <p className="text-small text-ink-3">With {task.people.join(', ')}</p>}
 
           {view === 'open' && (
@@ -261,6 +275,11 @@ export function TaskRow({ task, now, view, selected, open, editing, snoozing, ac
                 {openLabel}
                 <ArrowUpRight aria-hidden className="size-3.5" />
               </a>
+            )}
+            {view === 'open' && !suggested && (
+              <Button size="sm" variant="ghost" onClick={() => actions.help(task)}>
+                Help
+              </Button>
             )}
             {view === 'open' && !suggested && (
               <Button size="sm" variant="ghost" onClick={() => actions.toggleSnooze(task.id)}>

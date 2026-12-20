@@ -1,4 +1,4 @@
-import { ownCalendarNamed, ruleToEvent, type CalendarListEntry } from '@shared/calendarEvent'
+import { oneOffBlock, ownCalendarNamed, ruleToEvent, type CalendarListEntry } from '@shared/calendarEvent'
 import { describeGoogleError } from '@shared/googleError'
 import { QA_LIVE_TITLE } from '@shared/qaPolicy'
 import type { RecurrenceRule } from '@shared/recurrence'
@@ -103,6 +103,19 @@ export async function pushRule(
   const created = await call<{ id: string }>(`/calendars/${encodeURIComponent(id)}/events`, {
     ...init,
     method: 'POST'
+  })
+  return created.id
+}
+
+export async function createBlock(title: string, startIso: string, durationMin: number): Promise<string> {
+  const start = new Date(startIso)
+  if (Number.isNaN(start.getTime())) throw new Error('That block has no start time.')
+  const id = await calendarId()
+  const body = oneOffBlock(title, start, durationMin, Intl.DateTimeFormat().resolvedOptions().timeZone)
+  const created = await call<{ id: string }>(`/calendars/${encodeURIComponent(id)}/events`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
   })
   return created.id
 }

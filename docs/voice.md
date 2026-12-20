@@ -13,16 +13,24 @@ In Quick Capture, **Enter** adds the task and closes the window; **⌘Enter**
 (**Ctrl+Enter**) adds it and keeps the window open for the next one. Tasks
 added by voice show "Voice" as their source in the panel.
 
-## Two routes from one utterance
+## Routes from one utterance
+
+Hold-to-talk and typed Quick Capture share an orchestrator (`shared/voiceIntent.ts`).
+A tap still only opens the box; a hold still only talks. The transcript is
+classified when you submit it.
 
 | You say | What happens |
 | --- | --- |
 | "buy milk tomorrow" | Quick-add + LLM enrichment (deadline, priority) |
-| "add what's on my screen" / "add this to my tasks" | Same pipeline as **⌃⌥S** on a Mac (**Ctrl+Shift+S** on Windows) |
+| "help me with X" / "resume X" | Starts or resumes a work session |
+| "where is Export?" / "what does this error mean?" | Screen help (point or explain). Never clicks. |
+| "open https://…" / "open ~/Papers/brief.pdf" | Action dry-run card; Approve opens it |
+| "mark done" / "mark X done" / "hide that until tomorrow" | Task Auto actions, no model |
+| "open the brief" | Opens the current session brief through the action gate |
+| "add what's on my screen" | Same pipeline as **⌃⌥S** on a Mac (**Ctrl+Shift+S** on Windows) |
 
-Intent detection lives in `shared/voiceIntent.ts` and applies to typed text
-too, so the same phrasing works without the mic. Reading the screen is off
-until you turn on Settings → Capture → **Read the screen**.
+Reading the screen is off until you turn on Settings → Capture → **Read the screen**.
+Spoken replies (macOS on-device voice) are off until **Speak replies**.
 
 ## Two engines
 
@@ -74,3 +82,4 @@ count AmbientMind's own mic use as "in a call".
 - Always-on wake word ("hey AmbientMind") — custom wake-word engines are paid
   or unreliable; push-to-talk covers the same intent for free.
 - Continuous dictation into the overlay.
+- Gemini Live, or streaming the microphone to a cloud model.

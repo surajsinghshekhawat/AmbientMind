@@ -29,6 +29,14 @@ describe('Quick Capture', () => {
     expect(screen.getByText('Priya')).toBeTruthy()
   })
 
+  it('shows a session chip for help-me-with, not a date chip', () => {
+    installMockAmbient()
+    render(<App />)
+    const input = screen.getByRole('textbox', { name: 'What needs doing?' })
+    fireEvent.change(input, { target: { value: 'help me with DBMS' } })
+    expect(screen.getByText('Starts a session')).toBeTruthy()
+  })
+
   it('shows recurrence only with an explicit cue', () => {
     installMockAmbient()
     render(<App />)

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { AddressInfo } from 'node:net'
 import { app, shell } from 'electron'
+import { CLASSROOM_SCOPES } from '@shared/classroom'
 import { devEnv } from '../devHooks'
 import { getJson, setJson, deleteSecret } from './secrets'
 
@@ -17,11 +18,14 @@ const EXPIRY_SKEW_MS = 60_000
 
 export const CALENDAR_WRITE_SCOPE = 'https://www.googleapis.com/auth/calendar.app.created'
 
+export { CLASSROOM_SCOPES }
+
 /** Without these the app can sign in but read nothing. */
 const READ_SCOPES = ['https://www.googleapis.com/auth/gmail.readonly', 'https://www.googleapis.com/auth/calendar.readonly']
 
 const GOOGLE_SCOPES = [
   ...READ_SCOPES,
+  ...CLASSROOM_SCOPES,
   // Grants access *only* to calendars this app creates, not the user's own.
   // The broader calendar scope would let a bug damage a real calendar; this
   // one makes that impossible rather than merely unlikely.
@@ -56,6 +60,19 @@ function missingReadScopes(scope: string): string[] {
 export function hasReadScopes(): boolean {
   const scope = getJson<StoredTokens>(TOKEN_KEY)?.scope
   return scope === undefined || missingReadScopes(scope).length === 0
+}
+
+function grantedScopes(): string[] {
+  return (getJson<StoredTokens>(TOKEN_KEY)?.scope ?? '').split(' ').filter(Boolean)
+}
+
+/**
+ * Classroom is requested with Gmail and Calendar, but a college admin can
+ * refuse it. Missing Classroom scopes fall back to parsing Classroom Gmail.
+ */
+export function hasClassroomScopes(): boolean {
+  const granted = grantedScopes()
+  return CLASSROOM_SCOPES.every((wanted) => granted.includes(wanted))
 }
 
 export { isScopeError } from '@shared/googleError'

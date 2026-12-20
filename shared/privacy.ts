@@ -5,7 +5,7 @@ import type { TaskSource } from './types'
  * out because they live in Apple Reminders too and would sync straight back;
  * recurring tasks are managed as rules.
  */
-export const ERASABLE_SOURCES = ['gmail', 'gcalendar', 'acalendar', 'screen', 'voice', 'chat', 'manual'] as const
+export const ERASABLE_SOURCES = ['gmail', 'gcalendar', 'acalendar', 'classroom', 'screen', 'voice', 'chat', 'manual'] as const
 export type ErasableSource = (typeof ERASABLE_SOURCES)[number]
 
 export function isErasableSource(value: unknown): value is ErasableSource {
@@ -23,7 +23,8 @@ export const INVENTORY_SOURCE_LABEL: Record<TaskSource, string> = {
   screen: 'Screen',
   chat: 'Chat',
   manual: 'Typed by you',
-  rule: 'Recurring'
+  rule: 'Recurring',
+  classroom: 'Google Classroom'
 }
 
 export interface SourceCount {

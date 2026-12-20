@@ -4,6 +4,8 @@ import { resolveWhen } from '@shared/capture'
 import { findEvidence, UNVERIFIED_CEILING, type Evidence } from '@shared/evidence'
 import { formatPromptTime } from '@shared/promptTime'
 import type { AiEngine, TaskPriority } from '@shared/types'
+import { EXTRACT_MIN_CONFIDENCE } from '@shared/autoAdd'
+import type { SkipReason } from '@shared/skipLog'
 import { EXTRACTION_SCHEMA, buildExtractionPrompt } from '../../prompts/taskExtraction'
 import { ENRICHMENT_SCHEMA, buildEnrichmentPrompt } from '../../prompts/taskEnrichment'
 import { aiPreference, AiUnavailableError, appleTextBudget, chooseEngine, fitsApple, generate } from './ai'
@@ -32,6 +34,8 @@ export interface MessageInput {
   sentAt: string
   subject: string
   body: string
+  labels?: string[]
+  authResults?: string
 }
 
 export interface ExtractOptions {
@@ -49,7 +53,17 @@ export interface ExtractOptions {
 const DEFAULTS = {
   userName: 'the user',
   userEmail: 'user@example.com',
-  minConfidence: 0.6
+  minConfidence: EXTRACT_MIN_CONFIDENCE
+}
+
+export interface ExtractSkip {
+  reason: Extract<SkipReason, 'gate_no' | 'low_confidence'>
+  detail: string
+}
+
+export interface ExtractionResult {
+  tasks: ExtractedTask[]
+  skip: ExtractSkip | null
 }
 
 const EXTRACT_TOKENS = 800
@@ -114,12 +128,12 @@ function deadlineFor(raw: string | null | undefined, evidence: Evidence, anchor:
 }
 
 /** `sentAt` anchors relative and wrong-year deadlines to the message, not to today. */
-export function parseExtraction(
+export function parseExtractionResult(
   content: string,
   source: string,
   minConfidence: number,
   sentAt?: string
-): ExtractedTask[] {
+): ExtractionResult {
   const sent = sentAt ? new Date(sentAt) : new Date(Number.NaN)
   const anchor = Number.isNaN(sent.getTime()) ? new Date() : sent
   let json: unknown
@@ -129,18 +143,27 @@ export function parseExtraction(
     // Unreachable while the schema holds, but a server-side rejection would
     // otherwise surface as an unhandled parse error mid-sync.
     console.warn('[extract] JSON rejected:', (err as Error).message)
-    return []
+    return { tasks: [], skip: { reason: 'gate_no', detail: 'The model’s answer could not be read' } }
   }
   const parsed = RawExtraction.safeParse(json)
   // The model's own verdict that nothing is asked outranks the tasks it wrote anyway.
-  if (!parsed.success || parsed.data.asksUser === false) return []
+  if (!parsed.success) {
+    return { tasks: [], skip: { reason: 'gate_no', detail: 'The model’s answer could not be read' } }
+  }
+  if (parsed.data.asksUser === false) {
+    return { tasks: [], skip: { reason: 'gate_no', detail: 'The message did not ask you to do anything' } }
+  }
 
   const tasks: ExtractedTask[] = []
+  let lowConfidence = 0
   for (const entry of parsed.data.tasks) {
     const task = RawTask.safeParse(entry)
     if (!task.success || NOT_A_TASK.test(task.data.title)) continue
     const confidence = Math.min(1, Math.max(0, task.data.confidence ?? 0))
-    if (confidence < minConfidence) continue
+    if (confidence < minConfidence) {
+      lowConfidence++
+      continue
+    }
     const evidence = findEvidence(task.data.evidence, source, task.data.title)
     // Nothing in the message supports it: the model made it up.
     if (!evidence.quote) continue
@@ -156,10 +179,32 @@ export function parseExtraction(
       verified: evidence.verified
     })
   }
-  return tasks
+  if (tasks.length > 0) return { tasks, skip: null }
+  if (lowConfidence > 0) {
+    return {
+      tasks: [],
+      skip: {
+        reason: 'low_confidence',
+        detail: `The model was below ${minConfidence} on ${lowConfidence} possible task${lowConfidence === 1 ? '' : 's'}`
+      }
+    }
+  }
+  return { tasks: [], skip: { reason: 'gate_no', detail: 'Nothing in the message supported a task' } }
 }
 
-export async function extractTasks(message: MessageInput, options: ExtractOptions = {}): Promise<ExtractedTask[]> {
+export function parseExtraction(
+  content: string,
+  source: string,
+  minConfidence: number,
+  sentAt?: string
+): ExtractedTask[] {
+  return parseExtractionResult(content, source, minConfidence, sentAt).tasks
+}
+
+export async function extractTasksDetailed(
+  message: MessageInput,
+  options: ExtractOptions = {}
+): Promise<ExtractionResult> {
   const config = { ...DEFAULTS, ...options }
   const build = (body: string, fewShot: string) =>
     buildExtractionPrompt({
@@ -207,7 +252,16 @@ export async function extractTasks(message: MessageInput, options: ExtractOption
     timeoutMs: options.timeoutMs ?? EXTRACT_TIMEOUT_MS,
     ...(options.signal ? { signal: options.signal } : {})
   })
-  return parseExtraction(result.content, `${message.subject}\n\n${message.body}`, config.minConfidence, message.sentAt)
+  return parseExtractionResult(
+    result.content,
+    `${message.subject}\n\n${message.body}`,
+    config.minConfidence,
+    message.sentAt
+  )
+}
+
+export async function extractTasks(message: MessageInput, options: ExtractOptions = {}): Promise<ExtractedTask[]> {
+  return (await extractTasksDetailed(message, options)).tasks
 }
 
 export interface EnrichedTask {

@@ -63,6 +63,50 @@ enum AX {
     if let url = value(element, attribute) as? URL { return url.absoluteString }
     return string(element, attribute)
   }
+
+  static func bool(_ element: AXUIElement, _ attribute: String) -> Bool {
+    if let flag = value(element, attribute) as? Bool { return flag }
+    if let number = value(element, attribute) as? NSNumber { return number.boolValue }
+    return false
+  }
+
+  /// Cocoa coordinates (origin at the bottom-left of the main display).
+  static func cocoaFrame(_ element: AXUIElement) -> CGRect? {
+    guard let posRaw = value(element, kAXPositionAttribute),
+      let sizeRaw = value(element, kAXSizeAttribute)
+    else { return nil }
+    var position = CGPoint.zero
+    var size = CGSize.zero
+    guard AXValueGetValue(posRaw as! AXValue, .cgPoint, &position),
+      AXValueGetValue(sizeRaw as! AXValue, .cgSize, &size),
+      size.width >= 4,
+      size.height >= 4
+    else { return nil }
+    return CGRect(origin: position, size: size)
+  }
+
+  /// Quartz / Electron coordinates: origin at the top-left of the main display.
+  static func quartz(_ cocoa: CGRect) -> [String: Double] {
+    let height =
+      NSScreen.screens.first(where: { $0.frame.origin == .zero })?.frame.height
+      ?? NSScreen.main?.frame.height
+      ?? 0
+    return [
+      "x": cocoa.minX,
+      "y": height - cocoa.maxY,
+      "width": cocoa.width,
+      "height": cocoa.height,
+    ]
+  }
+
+  /// A short name the pointer can show. Long field values are content, not labels.
+  static func label(_ element: AXUIElement) -> String? {
+    for attribute in [kAXTitleAttribute, kAXDescriptionAttribute, "AXHelp"] {
+      if let text = string(element, attribute) { return text }
+    }
+    if let text = string(element, kAXValueAttribute), text.count <= 80 { return text }
+    return nil
+  }
 }
 
 /// Visible text from the focused window, read the way VoiceOver would: cheap,
@@ -94,6 +138,53 @@ struct TextWalk {
       if lines.last != text {
         lines.append(text)
         chars += text.count + 1
+      }
+    }
+    for child in AX.children(element) { walk(child, depth: depth + 1) }
+  }
+}
+
+/// On-screen controls in the front window, for Guide pointing. Same budget as
+/// the text walk: a stuck tree must not hang the helper.
+struct FrameWalk {
+  static let skipped: Set<String> = [
+    "AXScrollBar", "AXSplitter", "AXHandle", "AXGrowArea", "AXBusyIndicator",
+    "AXProgressIndicator", "AXLayoutArea", "AXLayoutItem", "AXUnknown",
+  ]
+  static let named: Set<String> = [
+    "AXButton", "AXCheckBox", "AXRadioButton", "AXPopUpButton", "AXMenuButton",
+    "AXLink", "AXTab", "AXTextField", "AXTextArea", "AXComboBox", "AXSearchField",
+    "AXSlider", "AXIncrementor", "AXDisclosureTriangle", "AXMenuItem",
+    "AXStaticText", "AXImage", "AXHeading", "AXColorWell", "AXSwitch",
+    "AXCell", "AXRow", "AXGroup",
+  ]
+
+  let deadline: Date
+  let maxFrames: Int
+  var frames: [[String: Any]] = []
+  var visited = 0
+
+  init(maxFrames: Int, seconds: Double) {
+    self.maxFrames = maxFrames
+    deadline = Date().addingTimeInterval(seconds)
+  }
+
+  mutating func walk(_ element: AXUIElement, depth: Int = 0) {
+    if depth > 60 || visited > 6000 || frames.count >= maxFrames || Date() > deadline { return }
+    visited += 1
+    if AX.bool(element, kAXHiddenAttribute) { return }
+    let role = AX.string(element, kAXRoleAttribute) ?? ""
+    if FrameWalk.skipped.contains(role) { return }
+    if FrameWalk.named.contains(role), let label = AX.label(element), let cocoa = AX.cocoaFrame(element) {
+      let frame = AX.quartz(cocoa)
+      let duplicate = frames.contains { existing in
+        (existing["role"] as? String) == role
+          && (existing["label"] as? String) == label
+          && abs(((existing["frame"] as? [String: Double])?["x"] ?? 0) - (frame["x"] ?? 0)) < 1
+          && abs(((existing["frame"] as? [String: Double])?["y"] ?? 0) - (frame["y"] ?? 0)) < 1
+      }
+      if !duplicate {
+        frames.append(["role": role, "label": label, "title": label, "frame": frame])
       }
     }
     for child in AX.children(element) { walk(child, depth: depth + 1) }
@@ -154,6 +245,55 @@ enum Context {
     result["selectedText"] = json(selected)
     result["text"] = text
     result["source"] = text.isEmpty ? "none" : "ax"
+    return .success(result)
+  }
+
+  /// Roles, labels and frames of controls in the front window. Never clicks.
+  static func frames(_ params: [String: Any]) -> Result<Any, HelperError> {
+    var excludedPids: Set<pid_t> = [getppid()]
+    for pid in (params["excludePids"] as? [NSNumber]) ?? [] { excludedPids.insert(pid.int32Value) }
+    let excludedApps = Set((params["excludeBundleIds"] as? [String]) ?? [])
+    let maxFrames = (params["maxFrames"] as? NSNumber)?.intValue ?? 200
+
+    guard let app = Activation.shared.frontmost(excluding: excludedPids) else {
+      return .failure(HelperError("no_window", "No app is in front"))
+    }
+    let pid = app.processIdentifier
+    var result: [String: Any] = [
+      "app": json(app.localizedName),
+      "bundleId": json(app.bundleIdentifier),
+      "pid": Int(pid),
+      "excluded": false,
+      "axTrusted": AXIsProcessTrusted(),
+      "quiet": false,
+      "frames": [] as [[String: Any]],
+    ]
+    if let id = app.bundleIdentifier, excludedApps.contains(id) {
+      result["excluded"] = true
+      return .success(result)
+    }
+    // Full-screen presentations keep the pointer and the AX walk off the display.
+    if SystemState.fullscreenApp() != nil {
+      result["quiet"] = true
+      return .success(result)
+    }
+
+    let window = frontWindow(of: pid)
+    result["windowId"] = json(window?.id)
+    result["bounds"] = json(window?.bounds)
+    var title = window?.title
+    if AXIsProcessTrusted() {
+      let appElement = AXUIElementCreateApplication(pid)
+      AXUIElementSetMessagingTimeout(appElement, 1.0)
+      AXUIElementSetAttributeValue(appElement, "AXManualAccessibility" as CFString, kCFBooleanTrue)
+      if let focusedWindow = AX.element(appElement, kAXFocusedWindowAttribute) ?? AX.element(appElement, kAXMainWindowAttribute) {
+        title = AX.string(focusedWindow, kAXTitleAttribute) ?? title
+        var walk = FrameWalk(maxFrames: maxFrames, seconds: 1.5)
+        walk.walk(focusedWindow)
+        result["frames"] = walk.frames
+      }
+    }
+    result["title"] = json(title)
     return .success(result)
   }
 

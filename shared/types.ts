@@ -1,7 +1,13 @@
 import type { SpeechStatus } from './helperProtocol'
 import type { ShortcutSet } from './shortcuts'
 import type { RemindBefore } from './dueAlerts'
+import type { ActionPreview } from './actions'
+import type { AuthorityLevel } from './authority'
+import type { SessionView, TaskChoice } from './session'
 
+export type { ActionPreview, ActionKind, ActionStatus, RiskTier } from './actions'
+export type { AuthorityLevel }
+export type { SessionView, TaskChoice } from './session'
 export type TaskPriority = 'low' | 'medium' | 'high' | 'urgent'
 
 export type TaskSource =
@@ -21,6 +27,8 @@ export type TaskSource =
   | 'manual'
   /** Materialised from a recurrence rule rather than observed anywhere. */
   | 'rule'
+  /** Google Classroom coursework (due date in code) or an announcement extract. */
+  | 'classroom'
 
 export type TaskStatus = 'pending' | 'done' | 'archived' | 'snoozed' | 'deleted' | 'suggested'
 
@@ -48,6 +56,13 @@ export interface Task {
   sourceUrl: string | null
   /** The sentence that produced the task, quoted as-is. */
   evidence: string | null
+  /**
+   * Whether this sender is in a position to ask. User-created tasks are
+   * trusted. Unverified and blocked stay suggestions, with `authorityReasons`
+   * shown next to the quote.
+   */
+  authority?: AuthorityLevel
+  authorityReasons?: string[]
 }
 
 export type Urgency = 'neutral' | 'approaching' | 'urgent' | 'overdue'
@@ -74,7 +89,13 @@ export interface Config {
    * go straight onto the list. Null keeps every one a suggestion.
    */
   autoAcceptAbove: number | null
+  /** Extract / enrich. Paper freeze: keep the 4B instruct default. */
   ollamaModel: string
+  /**
+   * Help, plan, chat, and screen. Empty means use `ollamaModel`, so 16 GB Macs
+   * stay on 4B. This 24 GB Mac can set `qwen3:8b`.
+   */
+  ollamaChatModel: string
   embeddingModel: string
   /** Transformers.js model id for speech-to-text. */
   whisperModel: string
@@ -108,6 +129,8 @@ export interface Config {
    * Off until turned on: reading the screen should never be a surprise.
    */
   screenReading: boolean
+  /** Spoken replies use the Mac's on-device voice. Off until turned on. */
+  speakReplies: boolean
   /** App names or bundle ids never read, on top of the built-in password managers. */
   excludedApps: string[]
   /** Hides AmbientMind's windows from screenshots, recordings and screen sharing. */
@@ -126,7 +149,7 @@ export interface Config {
 
 export interface ModelHealth {
   name: string
-  role: 'extraction' | 'embedding'
+  role: 'extraction' | 'chat' | 'embedding'
   present: boolean
 }
 
@@ -171,6 +194,12 @@ export interface ChatReply {
   changed: boolean
   /** The user pressed Stop before an answer arrived. */
   stopped?: boolean
+  /** Ask-tier actions waiting on the overlay dry-run card. */
+  pending?: ActionPreview[]
+  /** Two or more tasks matched “help me with X”. */
+  choose?: TaskChoice[]
+  /** A work session just opened. */
+  session?: SessionView
 }
 
 export interface SyncSummary {
@@ -195,6 +224,7 @@ export const DEFAULT_CONFIG: Config = {
   aiEngine: 'auto',
   autoAcceptAbove: null,
   ollamaModel: 'qwen3:4b-instruct-2507-q4_K_M',
+  ollamaChatModel: '',
   embeddingModel: 'nomic-embed-text',
   whisperModel: 'Xenova/whisper-base.en',
   launchAtLogin: false,
@@ -205,6 +235,7 @@ export const DEFAULT_CONFIG: Config = {
   aboutMe: '',
   pauseAiUntil: null,
   screenReading: false,
+  speakReplies: false,
   excludedApps: [],
   contentProtection: false,
   quietMode: true,

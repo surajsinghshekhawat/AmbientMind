@@ -14,6 +14,9 @@ release/
 
 # Runtime data (SQLite store, vector index, logs)
 data/
+
+# Enron full mailbox tarball. The labelled 400-email subset is in research/corpus/.
+research/corpus/raw/enron/*.tar.gz
 *.db
 *.db-journal
 *.sqlite
