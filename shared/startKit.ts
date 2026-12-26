@@ -1,6 +1,23 @@
-import { basename, extname, join } from 'node:path'
-
 export type KitKind = 'checklist' | 'outline' | 'skeleton'
+
+/** Renderer-safe bits of node:path — gallery and overlay cannot import builtins. */
+function fileExt(filename: string): string {
+  const base = filename.replace(/\\/g, '/').split('/').pop() ?? filename
+  const dot = base.lastIndexOf('.')
+  return dot > 0 ? base.slice(dot) : ''
+}
+
+function fileStem(filename: string, ext: string): string {
+  const base = filename.replace(/\\/g, '/').split('/').pop() ?? filename
+  return ext && base.endsWith(ext) && base.length > ext.length ? base.slice(0, -ext.length) : base
+}
+
+function joinName(folder: string, name: string): string {
+  if (!folder) return name
+  const slash = folder.includes('\\') && !folder.includes('/') ? '\\' : '/'
+  const root = folder.endsWith('/') || folder.endsWith('\\') ? folder.slice(0, -1) : folder
+  return `${root}${slash}${name}`
+}
 
 export interface KitFile {
   kind: KitKind
@@ -26,11 +43,11 @@ export function uniquePath(
   filename: string,
   exists: (path: string) => boolean
 ): string {
-  const ext = extname(filename)
-  const stem = basename(filename, ext) || 'file'
+  const ext = fileExt(filename)
+  const stem = fileStem(filename, ext) || 'file'
   for (let n = 0; n < 100; n++) {
     const name = n === 0 ? `${stem}${ext}` : `${stem}-${n + 1}${ext}`
-    const candidate = join(folder, name)
+    const candidate = joinName(folder, name)
     if (!exists(candidate)) return candidate
   }
   throw new Error('Too many files with that name already.')
@@ -67,7 +84,8 @@ export function studySafe(content: string, kind: KitKind): boolean {
   if (kind === 'skeleton' && !/\bTODO\b/.test(content)) return false
   if (kind === 'checklist' && !/^\s*(?:[-*]|\d+\.)\s+/m.test(content)) return false
   if (kind === 'outline' && !/^\s*(?:#{1,3}\s+|(?:[-*]|\d+\.)\s+)/m.test(content)) return false
-  const longest = content.split(/\n\s*\n/).reduce((max, part) => Math.max(max, part.trim().length), 0)
+  const chunks = kind === 'checklist' ? content.split('\n') : content.split(/\n\s*\n/)
+  const longest = chunks.reduce((max, part) => Math.max(max, part.trim().length), 0)
   if (kind !== 'skeleton' && longest > 900) return false
   return true
 }

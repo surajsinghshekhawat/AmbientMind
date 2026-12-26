@@ -115,6 +115,8 @@ export interface ParsedRecurrence {
 }
 
 const FILLER = [
+  'add this or remind this me',
+  'remind this me',
   'remind me to',
   'remind me for',
   'remind me about',
@@ -122,8 +124,11 @@ const FILLER = [
   'remind',
   'add a',
   'add an',
+  'add this',
   'add',
   'schedule',
+  'that i have to',
+  'i have to',
   'i have'
 ]
 
@@ -267,11 +272,17 @@ export function parseRecurrence(input: string): ParsedRecurrence | null {
   }
   title = title.replace(/[,;]+/g, ' ').replace(/\s+/g, ' ').trim()
 
-  const lower = title.toLowerCase()
-  for (const filler of FILLER) {
-    if (lower.startsWith(filler)) {
-      title = title.slice(filler.length).trim()
-      break
+  title = title.replace(/\b(?:that\s+)?i have to\b/gi, ' ').replace(/\s+/g, ' ').trim()
+  let stripped = true
+  while (stripped) {
+    stripped = false
+    const lower = title.toLowerCase()
+    for (const filler of FILLER) {
+      if (lower.startsWith(filler)) {
+        title = title.slice(filler.length).trim()
+        stripped = true
+        break
+      }
     }
   }
   title = title.replace(/^[-:–]+/, '').replace(/\s+/g, ' ').trim()

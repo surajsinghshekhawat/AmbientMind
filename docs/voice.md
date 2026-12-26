@@ -9,24 +9,45 @@ On a Mac with the helper running, you can also **hold** the shortcut: the mic st
 hold is recognised (300 ms), keeps listening through pauses, and stops when you let go. A short tap
 still opens Quick Capture, or toggles the mic if it is already open.
 
+Turn on Settings → Capture → **Wake word** to start the same path by saying **Ambi**.
+A notch drops from the top of the screen, shows the words as they are heard, then the reply,
+and reads that reply aloud. The conversation stays open for the next thing, including
+follow-ups like “how do I do that?”. Silence does not close it. Say “that’s all”,
+or click the notch, to close it. The phrase alone opens listening; “Ambi, buy milk tomorrow”
+runs in one breath. Speech without the wake phrase is ignored. The mic stays open while Wake word
+is on; audio is not stored. Hold-to-talk still works.
+
 In Quick Capture, **Enter** adds the task and closes the window; **⌘Enter**
 (**Ctrl+Enter**) adds it and keeps the window open for the next one. Tasks
 added by voice show "Voice" as their source in the panel.
 
 ## Routes from one utterance
 
-Hold-to-talk and typed Quick Capture share an orchestrator (`shared/voiceIntent.ts`).
-A tap still only opens the box; a hold still only talks. The transcript is
-classified when you submit it.
+Short lines such as “scroll down” or “open Safari” run from a small grammar with
+no model. Anything else goes to a planner that writes one command per line.
+You pick Dry-run, Background, Drive, or Guide in Settings → Capture. Guide
+points and never clicks.
+
+Tasks, mail, and ordinary talk still go to the local model after the grammar
+misses. Typed Quick Capture uses the same grammar first.
+
+Spoken examples of what the model is asked to decide:
 
 | You say | What happens |
 | --- | --- |
-| "buy milk tomorrow" | Quick-add + LLM enrichment (deadline, priority) |
-| "help me with X" / "resume X" | Starts or resumes a work session |
-| "where is Export?" / "what does this error mean?" | Screen help (point or explain). Never clicks. |
-| "open https://…" / "open ~/Papers/brief.pdf" | Action dry-run card; Approve opens it |
-| "mark done" / "mark X done" / "hide that until tomorrow" | Task Auto actions, no model |
-| "open the brief" | Opens the current session brief through the action gate |
+| "buy milk tomorrow" / "add a task, call my friend in 20 minutes" | Adds a short task title. Wrapper words stay out. Time is kept. |
+| "Hi" / "How are you?" / "What is AmbientMind?" | Replies. Does not add a task. |
+| "remove the task" / garbled remove lines | Deletes the named or last task. Does not add a task. |
+| "open Safari" / "scroll down" | Instant grammar. No model. |
+| "what is the time?" / "what is my charge?" / "what model are you running?" / "what do you know about me?" | Answered from this computer. No model. |
+| "how many tasks?" / "what tasks are overdue?" / "what's due today?" | Answered from the open task list. No model. |
+| "remind me to brush my teeth at 10 PM every day" | Saves a daily reminder. Not a one-off task. |
+| "remember that I like tea" / "forget tea" / "I'm a student" | Stores or drops a fact about you. |
+| "turn on Bluetooth" / "turn off Wi-Fi" | Turns the radio on or off. |
+| "open a new window in Cursor" | Planner or model, then one command per line. |
+| "minimize Cursor" / "close yourself" / "stop" | Minimizes, closes the conversation, or stops. |
+| "where is that button?" / "what's on my screen?" | Screen help (arrow or explain). Never clicks. Needs Read the screen. |
+| "check my mail" / "open settings" / "search the web for X" | Mail, settings, or a web search after you approve. |
 | "add what's on my screen" | Same pipeline as **⌃⌥S** on a Mac (**Ctrl+Shift+S** on Windows) |
 
 Reading the screen is off until you turn on Settings → Capture → **Read the screen**.
@@ -79,7 +100,5 @@ count AmbientMind's own mic use as "in a call".
 
 ## Not in v1
 
-- Always-on wake word ("hey AmbientMind") — custom wake-word engines are paid
-  or unreliable; push-to-talk covers the same intent for free.
 - Continuous dictation into the overlay.
 - Gemini Live, or streaming the microphone to a cloud model.

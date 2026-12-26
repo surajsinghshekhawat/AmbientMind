@@ -179,6 +179,7 @@ export interface HelperMethods {
   'capture.displayOCR': { params: { displayId?: number }; result: OcrResult }
   'ocr.image': { params: { png: string }; result: OcrResult }
   'system.busy': { params: Record<string, never>; result: BusyState }
+  'system.bluetooth': { params: { on?: boolean }; result: { on: boolean } }
   'contacts.me': { params: Record<string, never>; result: MeCard }
   'speech.status': { params: Record<string, never>; result: SpeechStatus }
   /** Downloads the system speech model for this language; macOS manages it. */
@@ -200,6 +201,17 @@ export interface HelperMethods {
   'llm.status': { params: Record<string, never>; result: AppleModelStatus }
   'llm.generate': { params: AppleGenerate; result: { content: string; ms: number } }
   'pdf.text': { params: { path: string }; result: { text: string; pages: number } }
+  'ui.press': { params: { label: string; role?: string }; result: { pressed: boolean; label: string } }
+  'ui.type': { params: { label: string; role?: string; text: string }; result: { typed: boolean; label: string } }
+  'ui.scroll': { params: { dy: number }; result: { scrolled: boolean } }
+  'ui.find': { params: { query: string }; result: { found: boolean; query: string } }
+  'ui.move': { params: { x: number; y: number }; result: { moved: boolean; x: number; y: number } }
+  'ui.hotkey': { params: { key: string; mods: string[] }; result: { pressed: boolean } }
+  'ui.click': {
+    params: { x?: number; y?: number; button?: 'left' | 'right'; count?: number }
+    result: { clicked: boolean }
+  }
+  'ui.typeText': { params: { text: string }; result: { typed: boolean } }
 }
 
 export type AppleModelUnavailable =

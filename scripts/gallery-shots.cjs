@@ -12,7 +12,7 @@ const { app, BrowserWindow } = require('electron')
 
 const URL = process.env.GALLERY_URL || 'http://localhost:5199/gallery/index.html'
 const OUT = join(__dirname, '..', '.local', 'shots')
-const DEFAULT_IDS = ['primitives', 'orb', 'live-interactive-space-completes-s-snoozes-z-undoes-enter-opens-details', 'a-sample-day', 'all-clear']
+const DEFAULT_IDS = ['primitives', 'orb', 'live-interactive-space-completes-s-snoozes-z-undoes-enter-opens-details', 'a-sample-day', 'all-clear', 'daily-briefing', 'why-wasn-t-this-added', 'authority-gate', 'dry-run-before-a-write', 'work-session', 'guide-pointer-never-clicks']
 
 app.commandLine.appendSwitch('force-device-scale-factor', '2')
 

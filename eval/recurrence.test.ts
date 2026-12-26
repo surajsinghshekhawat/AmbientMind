@@ -98,6 +98,23 @@ test('text with no time is not a recurrence', () => {
   assert.equal(parseRecurrence('buy milk'), null)
 })
 
+test('a daily spoken reminder keeps the short title and 10 PM', () => {
+  const parsed = parseRecurrence('remind me to brush my teeth at 10 PM every day')
+  assert.ok(parsed)
+  assert.equal(parsed.title.toLowerCase(), 'brush my teeth')
+  assert.deepEqual(parsed.weekdays, [0, 1, 2, 3, 4, 5, 6])
+  assert.equal(parsed.time, '22:00')
+})
+
+test('garbled daily reminder wrappers stay out of the title', () => {
+  const parsed = parseRecurrence(
+    'add this or remind this me at 10 PM every day that I have to brush my teeth'
+  )
+  assert.ok(parsed)
+  assert.equal(parsed.title.toLowerCase(), 'brush my teeth')
+  assert.equal(parsed.time, '22:00')
+})
+
 test('occurrences are in the future and land on the requested weekdays', () => {
   // A Tuesday at 09:00 local.
   const from = new Date('2026-03-10T09:00:00')

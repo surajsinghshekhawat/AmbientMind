@@ -1,5 +1,7 @@
 # FreeFall vs AmbientMind (checked 17 Dec 2026)
 
+> **26 Dec 2026:** Computer-use is now **in scope** as a curated AmbientMind Drive layer (named AX press, on-device, always confirm). We still do **not** install Freefall. See [computer-use-plan.md](computer-use-plan.md).
+
 **Repo:** https://github.com/walidboulanouar/freefall (MIT, v0.3.0 the same day).  
 **Pitch:** open-source OpenAI Skydive. Voice + live screen → click, type, scroll. Any model (OpenAI / Anthropic / Gemini / Ollama). Safety gate in code; Esc twice stops it.
 

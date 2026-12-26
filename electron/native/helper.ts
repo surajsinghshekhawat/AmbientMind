@@ -4,11 +4,11 @@ import { join } from 'node:path'
 import { app } from 'electron'
 import { HelperError, type HelperEvents, type HelperMethod, type HelperMethods } from '@shared/helperProtocol'
 import { devEnv, devHooks } from '../devHooks'
-import { isMac } from '../platform'
+import { isMac, os } from '../platform'
 import { HelperClient, type HelperState } from './helperClient'
 
 /**
- * The one helper process for the app's lifetime, Mac only.
+ * The one helper process for the app's lifetime: Swift on Mac, PowerShell UIA on Windows.
  *
  * Packaged, it sits beside the app binary in Contents/MacOS, so it is signed
  * with the app and macOS attributes its permission prompts to AmbientMind.
@@ -20,6 +20,11 @@ let client: HelperClient | null = null
 export function helperPath(): string {
   const override = devEnv('AMBIENTMIND_HELPER')
   if (override) return override
+  if (os === 'win') {
+    const packed = join(app.getAppPath(), 'native', 'win-helper', 'helper.ps1')
+    const unpacked = packed.replace('app.asar', 'app.asar.unpacked')
+    return existsSync(unpacked) ? unpacked : packed
+  }
   if (app.isPackaged) return join(process.resourcesPath, '..', 'MacOS', 'ambientmind-helper')
   return join(app.getAppPath(), '.local', 'build', 'mac-helper', 'release', 'ambientmind-helper')
 }
@@ -31,13 +36,20 @@ function helperEnv(): NodeJS.ProcessEnv {
 }
 
 export function startHelper(): HelperClient | null {
-  if (!isMac || client) return client
+  if (client) return client
+  if (!isMac && os !== 'win') return null
   const path = helperPath()
   if (!existsSync(path)) {
     console.warn(`[helper] not found at ${path}; using fallbacks (build it with ./dev npm run helper)`)
     return null
   }
-  client = new HelperClient({ command: path, env: helperEnv(), log: (message) => console.log(`[helper] ${message}`) })
+  const command = os === 'win' ? 'powershell.exe' : path
+  client = new HelperClient({
+    command,
+    ...(os === 'win' ? { args: ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path] } : {}),
+    env: helperEnv(),
+    log: (message) => console.log(`[helper] ${message}`)
+  })
   client.on('state', (state: HelperState) => {
     console.log(`[helper] ${state}`)
     relay.emit('state', state)

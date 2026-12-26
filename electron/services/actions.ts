@@ -249,6 +249,13 @@ async function execute(kind: ActionKind, payload: unknown): Promise<{ said: stri
       await shell().openExternal(url)
       return { said: 'Opened a Gmail draft. You send it.' }
     }
+    case 'ui_press':
+    case 'ui_type':
+    case 'ui_scroll':
+    case 'open_app': {
+      const { executeDriveAction } = await import('./drive')
+      return executeDriveAction(kind, data)
+    }
   }
 }
 

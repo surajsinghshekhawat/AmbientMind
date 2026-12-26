@@ -3,6 +3,7 @@ import type { ShortcutSet } from './shortcuts'
 import type { RemindBefore } from './dueAlerts'
 import type { ActionPreview } from './actions'
 import type { AuthorityLevel } from './authority'
+import type { CompanionMode } from './companionMode'
 import type { SessionView, TaskChoice } from './session'
 
 export type { ActionPreview, ActionKind, ActionStatus, RiskTier } from './actions'
@@ -76,6 +77,12 @@ export type AiEnginePreference = 'auto' | AiEngine
 
 export interface Config {
   overlayCorner: OverlayCorner
+  /**
+   * Pixel position of the overlay window's top-left. Null means sit in
+   * `overlayCorner`. Set by dragging; cleared when the user picks a corner.
+   */
+  overlayAnchorX: number | null
+  overlayAnchorY: number | null
   overlayOpacity: number
   overlayWidth: number
   workHoursStart: number
@@ -131,6 +138,13 @@ export interface Config {
   screenReading: boolean
   /** Spoken replies use the Mac's on-device voice. Off until turned on. */
   speakReplies: boolean
+  /** Listen for “Ambi”. Off until turned on: the mic stays open. */
+  wakeWord: boolean
+  /**
+   * Dry-run describes the command. Background acts without moving the pointer.
+   * Drive may move the pointer. Guide points and never clicks.
+   */
+  companionMode: CompanionMode
   /** App names or bundle ids never read, on top of the built-in password managers. */
   excludedApps: string[]
   /** Hides AmbientMind's windows from screenshots, recordings and screen sharing. */
@@ -215,6 +229,8 @@ export interface SyncSummary {
 
 export const DEFAULT_CONFIG: Config = {
   overlayCorner: 'top-right',
+  overlayAnchorX: null,
+  overlayAnchorY: null,
   overlayOpacity: 0.92,
   overlayWidth: 380,
   workHoursStart: 9,
@@ -236,6 +252,8 @@ export const DEFAULT_CONFIG: Config = {
   pauseAiUntil: null,
   screenReading: false,
   speakReplies: false,
+  wakeWord: false,
+  companionMode: 'background',
   excludedApps: [],
   contentProtection: false,
   quietMode: true,

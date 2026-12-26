@@ -19,6 +19,10 @@ export const IPC = {
   GetOverlayExpanded: 'overlay:get-expanded',
   /** Renderer -> main: the panel's content height, so the window fits it. */
   SetPanelHeight: 'overlay:set-panel-height',
+  /** Renderer -> main: live-drag the overlay to these screen coordinates. */
+  MoveOverlay: 'overlay:move',
+  /** Renderer -> main: persist the overlay position after a drag. */
+  EndOverlayMove: 'overlay:end-move',
 
   GetConfig: 'config:get',
   SetConfig: 'config:set',
@@ -91,6 +95,9 @@ export const IPC = {
   /** Writes recent mail to JSONL, pre-labelled, for accuracy measurement. */
   GetLearned: 'learned:get',
   ForgetLearned: 'learned:forget',
+  GetMemory: 'memory:get',
+  ForgetMemory: 'memory:forget',
+  SetMemoryRole: 'memory:role',
   ExportCorpus: 'eval:export-corpus',
 
   /** Each global shortcut, its label, and whether it could be registered. */
@@ -141,6 +148,12 @@ export const IPC = {
   QuickAddHeight: 'quickadd:height',
   /** Main -> quick-add renderer: the shortcut is held ('start') or let go ('end'). */
   QuickAddHold: 'quickadd:hold',
+  QuickAddListen: 'quickadd:listen',
+  WakeListen: 'wake:listen',
+  WakeHeard: 'wake:heard',
+  NotchState: 'notch:state',
+  NotchHeight: 'notch:height',
+  NotchDismiss: 'notch:dismiss',
   /** Renderer -> main: float32 PCM @ 16 kHz ArrayBuffer in, transcript out. */
   TranscribeAudio: 'speech:transcribe',
   /** Which voice engine is in use, and the state of Apple's speech model. */

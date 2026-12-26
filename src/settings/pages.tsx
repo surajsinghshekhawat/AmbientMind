@@ -39,6 +39,7 @@ export interface SettingsData {
   health: HealthReport | null
   sync: SyncSummary | null
   learned: { title: string; deletes: number }[]
+  memory: { role: 'student' | 'teacher' | 'both' | null; facts: { id: string; text: string; source: string }[] }
   permissions: PermissionState[]
   appInfo: { version: string; userData: string } | null
   speech: SpeechEngineInfo
@@ -54,6 +55,7 @@ export interface SettingsActions {
   run: (label: string, task: () => Promise<string | void>) => Promise<void>
   busy: string | null
   setLearned: (learned: SettingsData['learned']) => void
+  setMemory: (memory: SettingsData['memory']) => void
   setApple: (apple: AppleSourcesStatus) => void
   setSkips: (skips: SkipEntry[]) => void
   setCourses: (courses: Course[]) => void
@@ -119,8 +121,25 @@ export function General({ data: { config }, actions: { patch } }: PageProps) {
         <Row label="Appearance" description="For Settings. The orb and its panel stay dark.">
           <Segmented label="Appearance" value={config.theme} options={THEMES} onChange={(theme) => void patch({ theme })} />
         </Row>
-        <Row label="Orb position">
-          <Select aria-label="Orb position" value={config.overlayCorner} onChange={(e) => void patch({ overlayCorner: e.target.value as OverlayCorner })}>
+        <Row
+          label="Orb position"
+          description={
+            config.overlayAnchorX != null
+              ? 'Drag the orb to move it. A corner snap forgets that spot.'
+              : 'Drag the orb anywhere, or snap it to a corner.'
+          }
+        >
+          <Select
+            aria-label="Orb position"
+            value={config.overlayCorner}
+            onChange={(e) =>
+              void patch({
+                overlayCorner: e.target.value as OverlayCorner,
+                overlayAnchorX: null,
+                overlayAnchorY: null
+              })
+            }
+          >
             {CORNERS.map((corner) => (
               <option key={corner.value} value={corner.value}>
                 {corner.label}
@@ -715,7 +734,7 @@ export function Capture({ data: { config, permissions, speech }, actions: { patc
         title="Voice"
         footer={
           live
-            ? 'Hold the Quick Capture shortcut to talk and let go to finish, or tap it twice. “Help me with X”, “where is Export?” and “mark done” go through the same hold. The voice model below is only used if live words are unavailable.'
+            ? 'Hold the Quick Capture shortcut to talk and let go to finish, or tap it twice. “Help me with X”, “where is that button?” and “mark done” go through the same hold. The voice model below is only used if live words are unavailable.'
             : 'Speech is turned into text on the CPU, so a larger model costs seconds, not memory. A new model downloads once, in the background. “Help me with X” and “mark done” work from the same box as a typed task.'
         }
       >
@@ -725,6 +744,27 @@ export function Capture({ data: { config, permissions, speech }, actions: { patc
           description="Off until you turn it on. Uses this Mac’s voices, never a cloud one."
         >
           <Toggle label="Speak replies" checked={config.speakReplies} onChange={(on) => void patch({ speakReplies: on })} />
+        </Row>
+        <Row
+          label="Wake word"
+          description="Off until you turn it on. Say “Ambi” and a notch drops down with your words and the reply. The mic stays open while this is on; audio stays on this computer."
+        >
+          <Toggle label="Wake word" checked={config.wakeWord} onChange={(on) => void patch({ wakeWord: on })} />
+        </Row>
+        <Row
+          label="Desktop mode"
+          description="Short lines such as “scroll down” or “open Safari” run with no model. Dry-run only describes the command. Background acts without moving the pointer. Drive may move the pointer. Guide points and never clicks."
+        >
+          <Select
+            aria-label="Desktop mode"
+            value={config.companionMode}
+            onChange={(e) => void patch({ companionMode: e.target.value as typeof config.companionMode })}
+          >
+            <option value="dry-run">Dry-run</option>
+            <option value="background">Background</option>
+            <option value="drive">Drive</option>
+            <option value="guide">Guide</option>
+          </Select>
         </Row>
         <Row label={live ? 'Fallback voice model' : 'Voice model'}>
           <Select aria-label="Voice model" value={config.whisperModel} onChange={(e) => void patch({ whisperModel: e.target.value })}>
@@ -741,8 +781,8 @@ export function Capture({ data: { config, permissions, speech }, actions: { patc
           title="Screen"
           footer={
             accessibility
-              ? 'Say “add what’s on my screen” in Quick Capture, or use the capture shortcut. Ask “where is Export?” or “what does this error mean?” to point at a control or explain the window — it never clicks. With Accessibility it reads the window’s text directly; Screen Recording covers apps that don’t expose any.'
-              : 'Say “add what’s on my screen” in Quick Capture, or use the capture shortcut. Ask “where is Export?” to point at a control — it never clicks.'
+              ? 'Say “add what’s on my screen” in Quick Capture, or use the capture shortcut. Ask “where is that button?” or “what does this error mean?” to point at a control or explain the window — it never clicks. With Accessibility it reads the window’s text directly; Screen Recording covers apps that don’t expose any.'
+              : 'Say “add what’s on my screen” in Quick Capture, or use the capture shortcut. Ask “where is that button?” to point at a control — it never clicks.'
           }
         >
           <Row label="Read the screen" description="Off until you turn it on. While it reads, the orb says so.">
@@ -787,6 +827,47 @@ export function Learned({ data: { learned }, actions: { setLearned } }: PageProp
             <Row key={entry.title} label={entry.title} description={`Deleted ${entry.deletes} times`}>
               <Button variant="ghost" size="sm" onClick={async () => setLearned(await window.ambient.learned.forget(entry.title))}>
                 Allow again
+              </Button>
+            </Row>
+          ))}
+        </Group>
+      )}
+    </Page>
+  )
+}
+
+export function Memory({ data: { memory }, actions: { setMemory } }: PageProps) {
+  return (
+    <Page title="Memory" description="Who you are and what you asked me to remember. Stored only on this computer.">
+      <Group>
+        <Row label="Role" description="Student and teacher packs use this.">
+          <Select
+            aria-label="Role"
+            value={memory.role ?? ''}
+            onChange={(e) => {
+              const value = e.target.value
+              const role = value === 'student' || value === 'teacher' || value === 'both' ? value : null
+              void window.ambient.memory.setRole(role).then(setMemory)
+            }}
+          >
+            <option value="">Not set</option>
+            <option value="student">Student</option>
+            <option value="teacher">Teacher</option>
+            <option value="both">Both</option>
+          </Select>
+        </Row>
+      </Group>
+      {memory.facts.length === 0 ? (
+        <div className="flex flex-col items-center gap-1 rounded-inner bg-fill px-6 py-10 text-center hairline">
+          <p className="text-body text-ink-2">Nothing remembered yet</p>
+          <p className="max-w-[320px] text-small text-ink-3">Say “remember I teach CS50 on Tuesdays” and it shows up here so you can forget it.</p>
+        </div>
+      ) : (
+        <Group>
+          {memory.facts.map((fact) => (
+            <Row key={fact.id} label={fact.text} description={fact.source === 'user' ? 'You asked me to remember this' : fact.source}>
+              <Button variant="ghost" size="sm" onClick={async () => setMemory(await window.ambient.memory.forget(fact.id))}>
+                Forget
               </Button>
             </Row>
           ))}

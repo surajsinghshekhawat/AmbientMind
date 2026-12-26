@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { fallbackKit, gmailComposeUrl, parseKitQuery, pathInside, studySafe, uniquePath } from '../shared/startKit'
-import { buildKitPrompt, buildPlanPrompt, buildTruthPrompt } from '../prompts/session'
+import { buildConstraintPrompt, buildKitPrompt, buildPlanPrompt, buildTruthPrompt } from '../prompts/session'
 
 test('help me start is a start-kit ask', () => {
   assert.deepEqual(parseKitQuery('help me start'), { target: '' })
@@ -58,6 +58,44 @@ test('kit, truth and plan prompts forbid graded answers', () => {
     assert.match(system, /graded answers|complete (report|solution)|finished report|do not write/i)
   }
   assert.match(kit.system, /TODO/)
+})
+
+test('kit prompt requires prohibitions, limits, submission and integrity', () => {
+  const kit = buildKitPrompt({
+    title: 'Mario',
+    deadline: null,
+    truth: '- hashes for bricks',
+    includeSkeleton: false,
+    constraints: '- [prohibition] do not view others’ solutions'
+  })
+  assert.match(kit.system, /prohibition/i)
+  assert.match(kit.system, /limit/i)
+  assert.match(kit.system, /submission/i)
+  assert.match(kit.system, /integrity/i)
+  assert.match(kit.user, /Constraints/)
+  assert.match(kit.user, /do not view others/)
+})
+
+test('constraint prompt quotes the brief and types the span', () => {
+  const prompt = buildConstraintPrompt({
+    title: 'Honesty',
+    sources: [{ id: 'brief', title: 'Honesty', body: 'Using AI-based software other than CS50 is not permitted.' }]
+  })
+  assert.match(prompt.system, /prohibition/i)
+  assert.match(prompt.system, /quote/i)
+  assert.match(prompt.user, /Using AI-based software/)
+  assert.match(prompt.user, /"type"/)
+})
+
+test('truth prompt prefers mark-costing lines over chrome', () => {
+  const truth = buildTruthPrompt({ title: 'Mario', deadline: null, sources: [] })
+  assert.match(truth.user, /At most 10 lines/)
+  assert.match(truth.system, /prohibition|integrity|submission/i)
+})
+
+test('a long bullet checklist is still study-safe', () => {
+  const bullets = Array.from({ length: 20 }, (_, i) => `- [ ] Keep constraint ${i} from the brief`).join('\n')
+  assert.equal(studySafe(`# Checklist\n\n${bullets}`, 'checklist'), true)
 })
 
 test('compose stays on a Gmail draft URL the user sends', () => {

@@ -15,6 +15,7 @@ let package = Package(
       // starts on 14 and 15 and simply reports the model unavailable.
       linkerSettings: [
         .linkedFramework("PDFKit"),
+        .linkedFramework("IOBluetooth"),
         .unsafeFlags(["-Xlinker", "-weak_framework", "-Xlinker", "FoundationModels"])
       ]
     )

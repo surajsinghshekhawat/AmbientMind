@@ -135,7 +135,9 @@ import {
   setPanelHeight,
   setOverlayExpanded,
   setOnOverlayCollapse,
-  isOverlayExpanded
+  isOverlayExpanded,
+  moveOverlayWindow,
+  overlayScreenPosition
 } from './overlay'
 import {
   createQuickAddWindow,
@@ -248,9 +250,22 @@ import { getOnboardingWindow, showOnboardingWindow } from './onboarding'
 import { runChat } from './services/chat'
 import { hideGuidePointer, runScreenHelp } from './services/screenHelp'
 import { speakReply } from './services/speak'
+import { clearVoiceMemory, lastVoiceReply, rememberVoiceTask, rememberVoiceTurn, voiceHistory } from './services/voiceMemory'
 import { dispatchVoice } from './services/voice'
+import { understandSpoken } from './services/voiceUnderstand'
+import { tryDesktopPlanner, tryInstant, tryOpenInside } from './services/companion'
+import { tryDeviceAsk } from './services/deviceAsk'
+import { tryTaskAsk } from './services/taskAsk'
+import { stripSpokenFillers } from '@shared/spokenFillers'
+import { looksDesktop } from '@shared/instant'
+import { applyWakeWord, closeWakeSession, handleHeard, initWakeWord, isWakeListening, isWakeSessionOpen, pauseWake, pauseWakeAndWait, rememberSpokenReply, resumeWake, setWakeQuiet, syncWakeFromConfig } from './services/wakeWord'
+import { createWakeWindow } from './wakeWindow'
+import { createNotchWindow, setNotchHeight, setNotchState } from './notch'
+import { HIDDEN_NOTCH } from '@shared/notch'
+import { forgetFact, memorySnapshot, setMemoryRole } from './services/memoryStore'
 import { parseScreenHelp } from '@shared/axFrames'
-import { routeVoice } from '@shared/voiceIntent'
+import { greetingReply, routeVoice } from '@shared/voiceIntent'
+import { followUpReply } from '@shared/wakeFollowUp'
 import { approve, cancelProposed, lastReversible, listProposed, refuseProposed, undoLast } from './services/actions'
 import { buildBriefing } from '@shared/briefing'
 import { addCourse, listCourses, removeCourse } from './services/courseStore'
@@ -378,7 +393,7 @@ function broadcastSession() {
   broadcast(IPC.SessionChanged, sessionState())
 }
 
-function applyVoiceReply(result: ChatReply, spoken?: boolean) {
+function applyVoiceReply(result: ChatReply, spoken?: boolean, hud?: boolean) {
   if (result.changed) {
     applyRules()
     broadcastTasks()
@@ -394,23 +409,57 @@ function applyVoiceReply(result: ChatReply, spoken?: boolean) {
     broadcastSession()
   }
   if (result.reply) {
-    new Notification({ title: 'AmbientMind', body: result.reply }).show()
-    if (spoken && loadConfig().speakReplies) void speakReply(result.reply)
+    if (!hud) new Notification({ title: 'AmbientMind', body: result.reply }).show()
+    if (spoken && !hud && loadConfig().speakReplies) void speakReply(result.reply)
   }
 }
 
-async function runVoiceUtterance(text: string, spoken?: boolean) {
+async function runVoiceUtterance(text: string, spoken?: boolean, hud?: boolean): Promise<string> {
   try {
     const pausedUntil = loadConfig().pauseAiUntil
-    if (routeVoice(text).kind === 'session' && isAiPaused(pausedUntil) && pausedUntil) {
-      applyVoiceReply({ reply: describePause(pausedUntil), actions: [], changed: false }, spoken)
-      return
+    const route = routeVoice(text)
+    if (route.kind === 'session' && isAiPaused(pausedUntil) && pausedUntil) {
+      const reply = describePause(pausedUntil)
+      applyVoiceReply({ reply, actions: [], changed: false }, spoken, hud)
+      return reply
+    }
+    if (route.kind === 'chat') {
+      const follow = followUpReply(text, lastVoiceReply())
+      if (follow) {
+        applyVoiceReply({ reply: follow, actions: [], changed: false }, spoken, hud)
+        rememberVoiceTurn(text, follow)
+        return follow
+      }
+      const canned = greetingReply(text)
+      if (canned) {
+        applyVoiceReply({ reply: canned, actions: [], changed: false }, spoken, hud)
+        rememberVoiceTurn(text, canned)
+        return canned
+      }
+      if (isAiPaused(pausedUntil) && pausedUntil) {
+        const reply = describePause(pausedUntil)
+        applyVoiceReply({ reply, actions: [], changed: false }, spoken, hud)
+        return reply
+      }
+      const result = await runChat(text, voiceHistory(), {
+        userName: currentUserName(),
+        ...(loadConfig().aboutMe ? { aboutMe: loadConfig().aboutMe } : {})
+      })
+      applyVoiceReply(result, spoken, hud)
+      rememberVoiceTurn(text, result.reply)
+      return result.reply
     }
     const result = await dispatchVoice(text, { userName: currentUserName() })
-    if (result) applyVoiceReply(result, spoken)
+    if (result) {
+      applyVoiceReply(result, spoken, hud)
+      return result.reply
+    }
+    return ''
   } catch (err) {
     console.error('[voice] orchestrator failed:', err)
-    new Notification({ title: 'AmbientMind', body: (err as Error).message }).show()
+    const message = (err as Error).message
+    if (!hud) new Notification({ title: 'AmbientMind', body: message }).show()
+    return message
   }
 }
 
@@ -468,13 +517,16 @@ function applyContentProtection(on: boolean) {
 function setQuiet(next: typeof quiet) {
   const changed = (next?.reason ?? null) !== (quiet?.reason ?? null)
   quiet = next
+  setWakeQuiet(next?.reason === 'call')
   if (!changed) return
   const overlay = getOverlayWindow()
   if (next) hideGuidePointer()
   if (next && overlay?.isVisible()) {
+    console.log('[quiet] hiding overlay:', next.label)
     overlay.hide()
     overlayHiddenForQuiet = true
   } else if (!next && overlayHiddenForQuiet) {
+    console.log('[quiet] showing overlay again')
     overlayHiddenForQuiet = false
     overlay?.showInactive()
   }
@@ -485,7 +537,7 @@ async function checkQuiet() {
   if (!loadConfig().quietMode || !helperReady()) return setQuiet(null)
   try {
     const busy = await helperRequest('system.busy', {})
-    const reason = quietReason(busy, isQuickAddRecording())
+    const reason = quietReason(busy, isQuickAddRecording() || isWakeListening())
     setQuiet(reason ? { reason, label: describeQuiet(reason, busy) } : null)
   } catch (err) {
     // A restarting helper keeps the last state rather than flickering the orb.
@@ -522,6 +574,7 @@ function applyLiveConfig(config: Config, previous?: Config) {
     ollamaChatModel: config.ollamaChatModel
   })
   if (!previous || previous.launchAtLogin !== config.launchAtLogin) applyLoginItem(config)
+  if (!previous || previous.wakeWord !== config.wakeWord) applyWakeWord(config.wakeWord)
 
   // Switching write-back on has to backfill: rules made before today are
   // exactly the ones the user wants on their phone.
@@ -572,6 +625,234 @@ function onScheduledSync(report: SyncReport) {
   trayHandle?.refresh()
 }
 
+async function carryOutCapture(
+  title: string,
+  options?: { spoken?: boolean; hud?: boolean }
+): Promise<string> {
+  const trimmed = title.trim()
+  if (!trimmed) return ''
+
+  const parsed = parseCapture(trimmed)
+  const route = routeVoice(trimmed)
+  const hud = Boolean(options?.hud)
+
+  // Short desktop lines run from the Freefall grammar with no model.
+  // Anything else goes to the planner, then the task/chat path.
+  const instant = await tryInstant(trimmed)
+  if (instant) {
+    console.log('[voice] heard', JSON.stringify(trimmed))
+    console.log('[voice] reply', JSON.stringify(instant.reply))
+    applyVoiceReply(instant, Boolean(options?.spoken), hud)
+    if (options?.spoken) rememberVoiceTurn(trimmed, instant.reply)
+    return instant.reply
+  }
+  const inside = await tryOpenInside(trimmed)
+  if (inside) {
+    console.log('[voice] heard', JSON.stringify(trimmed))
+    console.log('[voice] reply', JSON.stringify(inside.reply))
+    applyVoiceReply(inside, Boolean(options?.spoken), hud)
+    if (options?.spoken) rememberVoiceTurn(trimmed, inside.reply)
+    return inside.reply
+  }
+  const device = await tryDeviceAsk(trimmed)
+  if (device) {
+    console.log('[voice] heard', JSON.stringify(trimmed))
+    console.log('[voice] reply', JSON.stringify(device.reply))
+    applyVoiceReply(device, Boolean(options?.spoken), hud)
+    if (options?.spoken) rememberVoiceTurn(trimmed, device.reply)
+    return device.reply
+  }
+  const tasks = tryTaskAsk(trimmed)
+  if (tasks) {
+    console.log('[voice] heard', JSON.stringify(trimmed))
+    console.log('[voice] reply', JSON.stringify(tasks.reply))
+    applyVoiceReply(tasks, Boolean(options?.spoken), hud)
+    if (options?.spoken) rememberVoiceTurn(trimmed, tasks.reply)
+    return tasks.reply
+  }
+
+  // Spoken and wake lines are decided live by the model. Typed Quick Capture
+  // still uses the instant grammar so a typed task can save without waiting.
+  if (options?.spoken) {
+    const pausedUntil = loadConfig().pauseAiUntil
+    if (isAiPaused(pausedUntil) && pausedUntil) {
+      const reply = describePause(pausedUntil)
+      applyVoiceReply({ reply, actions: [], changed: false }, true, hud)
+      return reply
+    }
+    if (looksDesktop(trimmed)) {
+      const planned = await tryDesktopPlanner(trimmed)
+      if (planned) {
+        applyVoiceReply(planned, true, hud)
+        rememberVoiceTurn(trimmed, planned.reply)
+        return planned.reply
+      }
+    }
+    const spokenLine = stripSpokenFillers(trimmed) || trimmed
+    const standing = parseCapture(spokenLine).recurrence ?? parseCapture(trimmed).recurrence
+    if (standing) {
+      const rule = addRule({
+        title: standing.title,
+        weekdays: standing.weekdays,
+        time: standing.time,
+        priority: 'medium',
+        leadMinutes: 0,
+        enabled: true,
+        source: 'explicit'
+      })
+      const reply = `Recurring: ${rule.title}`
+      const result = { reply, actions: [reply], changed: true }
+      console.log('[voice] heard', JSON.stringify(trimmed))
+      console.log('[voice] reply', JSON.stringify(reply))
+      applyVoiceReply(result, true, hud)
+      rememberVoiceTurn(trimmed, reply)
+      broadcastTasks()
+      return reply
+    }
+    const spokenRoute = routeVoice(spokenLine)
+    if (spokenRoute.kind === 'memory') {
+      const stored = await dispatchVoice(spokenLine, { userName: currentUserName() })
+      if (stored) {
+        console.log('[voice] heard', JSON.stringify(trimmed))
+        console.log('[voice] reply', JSON.stringify(stored.reply))
+        applyVoiceReply(stored, true, hud)
+        rememberVoiceTurn(trimmed, stored.reply)
+        broadcastTasks()
+        return stored.reply
+      }
+    }
+    const result = await understandSpoken(trimmed, {
+      userName: currentUserName(),
+      history: voiceHistory()
+    })
+    if (result.screen) {
+      return captureScreenAsTask(trimmed, { spoken: true, hud })
+    }
+    if (result.dismiss) closeWakeSession()
+    console.log('[voice] heard', JSON.stringify(trimmed))
+    console.log('[voice] reply', JSON.stringify(result.reply))
+    applyVoiceReply(result, true, hud)
+    rememberVoiceTurn(trimmed, result.reply)
+    broadcastTasks()
+    return result.reply
+  }
+
+  // Hold-to-talk and typed Quick Capture share this path. Screen lines stay
+  // on the capture pipeline; other instructions go through the orchestrator.
+  if (route.kind === 'screen-help' || route.kind === 'screen-capture' || parsed.screen) {
+    return captureScreenAsTask(trimmed, { ...(options?.spoken ? { spoken: true } : {}), hud })
+  }
+  if (looksDesktop(trimmed)) {
+    const planned = await tryDesktopPlanner(trimmed)
+    if (planned) {
+      applyVoiceReply(planned, Boolean(options?.spoken), hud)
+      return planned.reply
+    }
+  }
+  if (route.kind !== 'add') {
+    const reply = await runVoiceUtterance(trimmed, options?.spoken, hud)
+    broadcastTasks()
+    return reply
+  }
+
+  // "tuition Tue, Thu, Sat at 5pm" is a standing commitment, not one task.
+  // Parsed in code rather than by the model: a wrong recurrence repeats.
+  if (parsed.recurrence) {
+    const rule = addRule({
+      title: parsed.recurrence.title,
+      weekdays: parsed.recurrence.weekdays,
+      time: parsed.recurrence.time,
+      priority: 'medium',
+      leadMinutes: 0,
+      enabled: true,
+      source: 'explicit'
+    })
+    const reply = `Recurring: ${rule.title}`
+    if (!hud) new Notification({ title: reply, body: describeRule(rule) }).show()
+    if (options?.spoken && !hud && loadConfig().speakReplies) void speakReply(reply)
+    return reply
+  }
+
+  // Insert immediately with what Quick Capture showed as chips, so the
+  // overlay never waits on the model; enrichment may tidy the title and
+  // fill gaps afterwards, but never overrides what was parsed.
+  const task = addTask({
+    title: parsed.title,
+    deadline: parsed.deadline,
+    priority: parsed.priority ?? 'medium',
+    people: parsed.people,
+    source: options?.spoken ? 'voice' : 'manual'
+  })
+  rememberVoiceTask(task.id)
+  broadcastTasks()
+  const reply = `Added “${task.title}”`
+  if (options?.spoken && !hud && loadConfig().speakReplies) void speakReply(reply)
+
+  const config = loadConfig()
+  if (isAiPaused(config.pauseAiUntil) || !needsEnrichment(parsed)) return reply
+  void enrichTask(trimmed).then((enriched) => {
+    const merged = {
+      title: enriched.title,
+      deadline: parsed.deadline ?? enriched.deadline,
+      priority: parsed.priority ?? enriched.priority,
+      people: [...new Set([...parsed.people, ...enriched.people])]
+    }
+    if (merged.title === task.title && merged.deadline === task.deadline && merged.priority === task.priority) return
+    if (applyEnrichment(task.id, merged)) broadcastTasks()
+  })
+  return reply
+}
+
+function submitQuickAdd(title: string, options?: { keepOpen?: boolean; spoken?: boolean }) {
+  if (!options?.keepOpen) hideQuickAdd()
+  setQuickAddRecording(false)
+  resumeWake()
+  void carryOutCapture(title, options?.spoken ? { spoken: true } : {})
+}
+
+let notchHide: ReturnType<typeof setTimeout> | null = null
+
+function showNotchListen(heard: string, level: number): void {
+  if (notchHide) {
+    clearTimeout(notchHide)
+    notchHide = null
+  }
+  setNotchState({ phase: 'listening', heard, reply: '', level })
+}
+
+function hideNotch(): void {
+  if (notchHide) {
+    clearTimeout(notchHide)
+    notchHide = null
+  }
+  setNotchState(HIDDEN_NOTCH)
+}
+
+async function runWakeCommand(command: string): Promise<void> {
+  await pauseWakeAndWait()
+  setNotchState({ phase: 'working', heard: command, reply: '', level: 0 })
+  let reply = 'Done'
+  try {
+    reply = (await carryOutCapture(command, { spoken: true, hud: true })) || 'Done'
+    console.log('[wake] command', JSON.stringify(command))
+    console.log('[wake] reply', JSON.stringify(reply))
+    setNotchState({ phase: 'result', heard: command, reply, level: 0 })
+  } catch (err) {
+    reply = (err as Error).message
+    console.log('[wake] command', JSON.stringify(command))
+    console.log('[wake] error', JSON.stringify(reply))
+    setNotchState({ phase: 'error', heard: command, reply, level: 0 })
+  }
+  rememberSpokenReply(reply)
+  rememberVoiceTurn(command, reply)
+  await speakReply(reply)
+  await new Promise((resolve) => setTimeout(resolve, 1000))
+  if (!isWakeSessionOpen()) return
+  showNotchListen('', 0)
+  resumeWake()
+}
+
+
 function registerIpc() {
   onIpc(IPC.SetPanelHeight, (_event, height: number) => setPanelHeight(Number(height)))
   onIpc(IPC.OpenQuickAdd, () => showQuickAdd())
@@ -585,6 +866,16 @@ function registerIpc() {
   // renderer can still collapse/expand.
   onIpc(IPC.SetOverlayExpanded, (_event, expanded: boolean) => {
     setOverlayExpanded(expanded)
+  })
+  onIpc(IPC.MoveOverlay, (_event, x: number, y: number) => {
+    moveOverlayWindow(Number(x), Number(y))
+  })
+  ipcMain.handle(IPC.EndOverlayMove, () => {
+    const position = overlayScreenPosition()
+    if (!position) return null
+    const previous = loadConfig()
+    applyLiveConfig(saveConfig({ overlayAnchorX: position.x, overlayAnchorY: position.y }), previous)
+    return position
   })
 
   ipcMain.handle(IPC.GetTasks, () => listActive())
@@ -639,74 +930,33 @@ function registerIpc() {
   })
 
   onIpc(IPC.QuickAddSubmit, (_event, title: string, options?: { keepOpen?: boolean; spoken?: boolean }) => {
-    const trimmed = title.trim()
-    if (!options?.keepOpen) hideQuickAdd()
-    setQuickAddRecording(false)
-    if (!trimmed) return
-
-    const parsed = parseCapture(trimmed)
-    const route = routeVoice(trimmed)
-
-    // Hold-to-talk and typed Quick Capture share this path. Screen lines stay
-    // on the capture pipeline; other instructions go through the orchestrator.
-    if (route.kind === 'screen-help' || route.kind === 'screen-capture' || parsed.screen) {
-      void captureScreenAsTask(trimmed, options?.spoken ? { spoken: true } : {})
-      return
-    }
-    if (route.kind !== 'add') {
-      void runVoiceUtterance(trimmed, options?.spoken)
-      return
-    }
-
-    // "tuition Tue, Thu, Sat at 5pm" is a standing commitment, not one task.
-    // Parsed in code rather than by the model: a wrong recurrence repeats.
-    if (parsed.recurrence) {
-      const rule = addRule({
-        title: parsed.recurrence.title,
-        weekdays: parsed.recurrence.weekdays,
-        time: parsed.recurrence.time,
-        priority: 'medium',
-        leadMinutes: 0,
-        enabled: true,
-        source: 'explicit'
-      })
-      new Notification({ title: `Recurring: ${rule.title}`, body: describeRule(rule) }).show()
-      return
-    }
-
-    // Insert immediately with what Quick Capture showed as chips, so the
-    // overlay never waits on the model; enrichment may tidy the title and
-    // fill gaps afterwards, but never overrides what was parsed.
-    const task = addTask({
-      title: parsed.title,
-      deadline: parsed.deadline,
-      priority: parsed.priority ?? 'medium',
-      people: parsed.people,
-      source: options?.spoken ? 'voice' : 'manual'
-    })
-    broadcastTasks()
-
-    const config = loadConfig()
-    if (isAiPaused(config.pauseAiUntil) || !needsEnrichment(parsed)) return
-    void enrichTask(trimmed).then((enriched) => {
-      const merged = {
-        title: enriched.title,
-        deadline: parsed.deadline ?? enriched.deadline,
-        priority: parsed.priority ?? enriched.priority,
-        people: [...new Set([...parsed.people, ...enriched.people])]
-      }
-      if (merged.title === task.title && merged.deadline === task.deadline && merged.priority === task.priority) return
-      if (applyEnrichment(task.id, merged)) broadcastTasks()
-    })
+    submitQuickAdd(title, options)
   })
 
   onIpc(IPC.QuickAddCancel, () => {
     setQuickAddRecording(false)
     hideQuickAdd()
+    resumeWake()
   })
 
   onIpc(IPC.QuickAddRecording, (_event, next: boolean) => {
     setQuickAddRecording(Boolean(next))
+    if (next) pauseWake()
+    else resumeWake()
+  })
+
+  onIpc(IPC.WakeHeard, (_event, text: string) => {
+    handleHeard(String(text ?? ''))
+  })
+
+  onIpc(IPC.NotchHeight, (_event, height: number) => {
+    setNotchHeight(Number(height))
+  })
+
+  onIpc(IPC.NotchDismiss, () => {
+    closeWakeSession()
+    clearVoiceMemory()
+    hideNotch()
   })
 
   ipcMain.handle(IPC.TranscribeAudio, async (_event, buffer: ArrayBuffer) => {
@@ -772,6 +1022,15 @@ function registerIpc() {
   })
 
   ipcMain.handle(IPC.GetLearned, () => learnedSuppressions())
+  ipcMain.handle(IPC.GetMemory, () => memorySnapshot())
+  ipcMain.handle(IPC.ForgetMemory, (_event, id: string) => {
+    forgetFact(String(id ?? ''))
+    return memorySnapshot()
+  })
+  ipcMain.handle(IPC.SetMemoryRole, (_event, role: 'student' | 'teacher' | 'both' | null) => {
+    setMemoryRole(role === 'student' || role === 'teacher' || role === 'both' ? role : null)
+    return memorySnapshot()
+  })
 
   ipcMain.handle(IPC.ForgetLearned, (_event, title: string) => {
     forgetSubject(title)
@@ -1130,6 +1389,7 @@ function registerIpc() {
   })
   ipcMain.handle(IPC.CancelProposedActions, () => {
     cancelProposed()
+    hideGuidePointer()
     broadcastActions()
     return listProposed()
   })
@@ -1268,7 +1528,7 @@ function currentUserName(): string {
  * Reads whatever is on screen and files it as a task. The same entry point
  * serves Ctrl+Shift+S and spoken/typed "add what's on my screen" intents.
  */
-async function captureScreenAsTask(instruction = '', options: { spoken?: boolean } = {}): Promise<void> {
+async function captureScreenAsTask(instruction = '', options: { spoken?: boolean; hud?: boolean } = {}): Promise<string> {
   const { pauseAiUntil: pausedUntil, screenReading } = loadConfig()
   if (!screenReading) {
     const notice = new Notification({
@@ -1277,11 +1537,12 @@ async function captureScreenAsTask(instruction = '', options: { spoken?: boolean
     })
     notice.on('click', () => showSettingsWindow('capture'))
     notice.show()
-    return
+    return 'Read the screen is off. Open Settings → Capture and turn on Read the screen. Then I can tell you what’s on the window.'
   }
   if (isAiPaused(pausedUntil) && pausedUntil) {
-    new Notification({ title: 'AmbientMind', body: describePause(pausedUntil) }).show()
-    return
+    const reply = describePause(pausedUntil)
+    new Notification({ title: 'AmbientMind', body: reply }).show()
+    return reply
   }
   broadcast(IPC.ScreenStatus, { state: 'running' })
 
@@ -1298,10 +1559,10 @@ async function captureScreenAsTask(instruction = '', options: { spoken?: boolean
         ...(config.aboutMe ? { aboutMe: config.aboutMe } : {})
       })
       if (result.reply) {
-        new Notification({ title: 'AmbientMind', body: result.reply }).show()
-        if (options.spoken && loadConfig().speakReplies) void speakReply(result.reply)
+        if (!options.hud) new Notification({ title: 'AmbientMind', body: result.reply }).show()
+        if (options.spoken && !options.hud && loadConfig().speakReplies) void speakReply(result.reply)
       }
-      return
+      return result.reply || ''
     }
     const result = await screenToTask(instruction, {
       userName: currentUserName(),
@@ -1309,11 +1570,9 @@ async function captureScreenAsTask(instruction = '', options: { spoken?: boolean
       ...(config.aboutMe ? { aboutMe: config.aboutMe } : {})
     })
     if (!result) {
-      new Notification({
-        title: 'AmbientMind',
-        body: 'Nothing actionable found on screen.'
-      }).show()
-      return
+      const reply = 'Nothing actionable found on screen.'
+      if (!options.hud) new Notification({ title: 'AmbientMind', body: reply }).show()
+      return reply
     }
 
     addTask({
@@ -1329,11 +1588,14 @@ async function captureScreenAsTask(instruction = '', options: { spoken?: boolean
     })
     broadcastTasks()
 
-    new Notification({ title: result.title, body: result.summary || 'Added from screen' }).show()
+    const added = result.summary || `Added “${result.title}”`
+    if (!options.hud) new Notification({ title: result.title, body: result.summary || 'Added from screen' }).show()
+    if (options.spoken && !options.hud && loadConfig().speakReplies) void speakReply(added)
+    return added
   } catch (err) {
     if (err instanceof ScreenRefused) {
-      new Notification({ title: 'AmbientMind', body: err.message }).show()
-      return
+      if (!options.hud) new Notification({ title: 'AmbientMind', body: err.message }).show()
+      return err.message
     }
     console.error('[screen] failed:', err)
     // macOS reports "denied" until the first request too, so the capture is
@@ -1347,9 +1609,11 @@ async function captureScreenAsTask(instruction = '', options: { spoken?: boolean
     })
     if (permission.help && url) notice.on('click', () => void shell.openExternal(url))
     notice.show()
+    return permission.help ?? `Screen capture failed: ${(err as Error).message}`
   } finally {
     broadcast(IPC.ScreenStatus, { state: 'idle' })
   }
+  return ''
 }
 
 /** Only an explicit "Sync now" forces; Connect and wake read new mail only. */
@@ -1675,6 +1939,9 @@ if (process.argv.includes('--selftest')) {
     // rather than at the first sweep. It no-ops once every row agrees.
     void backfillEmbeddings(config.embeddingModel)
     createOverlayWindow(config)
+    // Seed runs are for seeing the product. Expand now so the panel is not a
+    // 64 px disc that blends into the desktop; the renderer reads this on mount.
+    if (!app.isPackaged && process.argv.includes('--seed')) setOverlayExpanded(true)
     createQuickAddWindow()
     // A menu bar icon would appear on the screen of whoever is working while QA runs.
     if (!qaEnabled) trayHandle = createTray({
@@ -1746,6 +2013,22 @@ if (process.argv.includes('--selftest')) {
 
     setSpeechModel(config.whisperModel)
     initLiveSpeech()
+    createWakeWindow()
+    createNotchWindow()
+    initWakeWord({
+      onListen: (heard, level) => showNotchListen(heard, level),
+      onCommand: (command) => {
+        void runWakeCommand(command)
+      },
+      onDismiss: () => {
+        clearVoiceMemory()
+        hideNotch()
+      }
+    })
+    syncWakeFromConfig()
+    onHelperState((state) => {
+      if (state === 'ready') setTimeout(() => syncWakeFromConfig(), 800)
+    })
     initHoldToTalk()
     initAppleSources({
       onTasksChanged: () => {

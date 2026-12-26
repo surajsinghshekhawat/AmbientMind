@@ -1,5 +1,10 @@
-import { extname } from 'node:path'
 import { pathInside } from './startKit'
+
+function fileExt(path: string): string {
+  const base = path.replace(/\\/g, '/').split('/').pop() ?? path
+  const dot = base.lastIndexOf('.')
+  return dot > 0 ? base.slice(dot) : ''
+}
 
 export const TEXT_EXTS = new Set(['.md', '.markdown', '.txt', '.text'])
 export const CODE_EXTS = new Set([
@@ -58,7 +63,7 @@ export interface Course {
 }
 
 export function indexedKind(path: string): IndexedKind | null {
-  const ext = extname(path).toLowerCase()
+  const ext = fileExt(path).toLowerCase()
   if (TEXT_EXTS.has(ext)) return 'text'
   if (CODE_EXTS.has(ext)) return 'code'
   if (ext === '.docx') return 'docx'

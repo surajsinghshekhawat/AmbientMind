@@ -2,6 +2,13 @@ import AppKit
 import Contacts
 import CoreAudio
 import CoreGraphics
+import IOBluetooth
+
+@_silgen_name("IOBluetoothPreferenceGetControllerPowerState")
+func IOBluetoothPreferenceGetControllerPowerState() -> Int32
+
+@_silgen_name("IOBluetoothPreferenceSetControllerPowerState")
+func IOBluetoothPreferenceSetControllerPowerState(_ state: Int32)
 
 /// Whether now is a bad moment to interrupt: in a call, presenting, or away.
 enum SystemState {
@@ -50,6 +57,13 @@ enum SystemState {
       if screens.contains(where: { $0.equalTo(frame) }) { return app.bundleIdentifier ?? app.localizedName }
     }
     return nil
+  }
+
+  static func bluetooth(_ params: [String: Any]) -> [String: Any] {
+    if let on = params["on"] as? Bool {
+      IOBluetoothPreferenceSetControllerPowerState(on ? 1 : 0)
+    }
+    return ["on": IOBluetoothPreferenceGetControllerPowerState() != 0]
   }
 }
 

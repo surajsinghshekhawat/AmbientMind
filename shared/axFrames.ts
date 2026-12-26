@@ -84,6 +84,7 @@ export type ScreenHelpIntent = { kind: 'point'; query: string } | { kind: 'expla
 export interface GuidePointer {
   label: string
   frame: AxRect
+  shape?: 'arrow' | 'box' | 'circle' | 'highlight' | 'ring'
 }
 
 const WHERE =
@@ -91,6 +92,12 @@ const WHERE =
 
 const EXPLAIN =
   /(?:what does (?:this|that|the) (?:error|message|warning|alert|dialog)|explain (?:this|that|the) (?:error|message|warning|alert)|what(?:'?s| is) (?:this|that) (?:error|warning|message)|what does this mean on (?:my |the |this )?screen)/i
+
+const DESCRIBE_SCREEN =
+  /^\s*(?:please\s+)?(?:can you\s+)?(?:(?:tell me|explain)\s+)?(?:what(?:'?s| is) on|describe|explain)\s+(?:my |the |this )?(?:screen|window)(?:\s+and explain(?: it)?)?\s*\??\s*$/i
+
+const LOOK_AT_SCREEN =
+  /^\s*(?:please\s+)?(?:can you\s+)?(?:look at|check)\s+(?:my |the |this )?screen(?:\s+and explain(?: it)?)?\s*\??\s*$/i
 
 function cleanQuery(raw: string): string {
   return raw
@@ -111,7 +118,9 @@ export function parseScreenHelp(text: string): ScreenHelpIntent | null {
     const query = cleanQuery(where[1])
     if (query.length >= 2) return { kind: 'point', query }
   }
-  if (EXPLAIN.test(trimmed)) return { kind: 'explain' }
+  if (EXPLAIN.test(trimmed) || DESCRIBE_SCREEN.test(trimmed) || LOOK_AT_SCREEN.test(trimmed)) {
+    return { kind: 'explain' }
+  }
   return null
 }
 

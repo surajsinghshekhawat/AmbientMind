@@ -70,10 +70,12 @@ test('where-is queries extract the control name', () => {
 test('error questions are explain, capture phrasing is not', () => {
   assert.deepEqual(parseScreenHelp('what does this error mean?'), { kind: 'explain' })
   assert.deepEqual(parseScreenHelp('explain this warning'), { kind: 'explain' })
-  assert.equal(parseScreenHelp("what's on my screen"), null)
+  assert.deepEqual(parseScreenHelp("what's on my screen"), { kind: 'explain' })
+  assert.deepEqual(parseScreenHelp("tell me what's on my screen"), { kind: 'explain' })
   assert.equal(parseScreenHelp('what does this mean'), null)
   assert.equal(parseScreenHelp('buy milk tomorrow'), null)
-  assert.equal(isScreenCaptureIntent("what's on my screen"), true)
+  assert.equal(isScreenCaptureIntent("what's on my screen"), false)
+  assert.equal(isScreenCaptureIntent("add what's on my screen"), true)
 })
 
 test('matchAxFrame prefers the named button over a matching static label', () => {

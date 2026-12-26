@@ -57,6 +57,7 @@ export interface MockState {
   chatHistory: ChatTurn[]
   google: { connected: boolean; email: string | null; credentialsConfigured: boolean }
   learned: { title: string; deletes: number }[]
+  memory: { role: 'student' | 'teacher' | 'both' | null; facts: { id: string; text: string; source: string }[] }
   shortcuts: ShortcutStatus[]
   permissions: PermissionState[]
   speech: SpeechEngineInfo
@@ -89,6 +90,7 @@ export function createMockAmbient(initial: Partial<MockState> = {}) {
     chatHistory: [],
     google: { connected: true, email: 'me@example.com', credentialsConfigured: true },
     learned: [],
+    memory: { role: null, facts: [] },
     shortcuts: [
       { action: 'quickAdd', name: 'Quick add', accelerator: 'Control+Alt+Space', label: '⌃⌥Space', problem: null },
       { action: 'capture', name: 'Capture screen', accelerator: 'Control+Alt+S', label: '⌃⌥S', problem: null },
@@ -151,7 +153,7 @@ export function createMockAmbient(initial: Partial<MockState> = {}) {
   const configChanged = channel<Config>()
   const syncStatus = channel<SyncStatus>()
   const screenStatus = channel<SyncStatus>()
-  const guidePointer = channel<GuidePointer | null>()
+  const guidePointer = channel<GuidePointer | GuidePointer[] | null>()
   const overlayExpanded = channel<boolean>()
   const actionsChanged = channel<ActionPreview[]>()
   const sessionChanged = channel<SessionState>()
@@ -184,6 +186,11 @@ export function createMockAmbient(initial: Partial<MockState> = {}) {
     },
     getOverlayExpanded: async () => expandedNow,
     onOverlayExpanded: overlayExpanded.on,
+    moveOverlay: (x: number, y: number) => record('moveOverlay', x, y),
+    endOverlayMove: async () => {
+      record('endOverlayMove')
+      return null
+    },
 
     getTasks: async () => visible(),
     addTask: async (title: string) => setTasks([...state.tasks, makeTask({ title })]),
@@ -228,7 +235,7 @@ export function createMockAmbient(initial: Partial<MockState> = {}) {
         google: state.google.connected,
         googleEmail: state.google.email,
         credentialsConfigured: state.google.credentialsConfigured,
-        classroom: false
+        classroom: true
       }),
       connect: async () => record('accounts.connect'),
       disconnect: async () => record('accounts.disconnect')
@@ -470,6 +477,18 @@ export function createMockAmbient(initial: Partial<MockState> = {}) {
       }
     },
 
+    memory: {
+      list: async () => ({ role: state.memory.role, facts: [...state.memory.facts] }),
+      forget: async (id: string) => {
+        state.memory.facts = state.memory.facts.filter((entry) => entry.id !== id)
+        return { role: state.memory.role, facts: [...state.memory.facts] }
+      },
+      setRole: async (role: 'student' | 'teacher' | 'both' | null) => {
+        state.memory.role = role
+        return { role: state.memory.role, facts: [...state.memory.facts] }
+      }
+    },
+
     getHealth: async () => state.health,
     getSyncSummary: async () => ({
       lastRun: null as string | null,
@@ -562,7 +581,17 @@ export function createMockAmbient(initial: Partial<MockState> = {}) {
       transcribe: async (_pcm: ArrayBuffer) => '',
       onOpened: (handler: () => void) => quickAddOpened.on(handler),
       onShortcutAgain: (handler: () => void) => quickAddShortcut.on(handler),
-      onHold: quickAddHold.on
+      onHold: quickAddHold.on,
+      onListen: () => () => {}
+    },
+    wake: {
+      heard: (text: string) => record('wake.heard', text),
+      onListen: () => () => {}
+    },
+    notch: {
+      setHeight: (height: number) => record('notch.setHeight', height),
+      onState: () => () => {},
+      dismiss: () => record('notch.dismiss')
     },
     appleSources: {
       status: async () => state.appleSources,

@@ -18,7 +18,7 @@ import type { ShortcutSet, ShortcutStatus } from '@shared/shortcuts'
 import type { Config, RecurrenceSuggestion } from '@shared/types'
 import { cn } from '@/ui/cn'
 import { ToastProvider, ToastRegion, useToast } from '@/ui/Toast'
-import { About, AiModels, Capture, General, Learned, Permissions, Sources, type SettingsActions, type SettingsData } from './pages'
+import { About, AiModels, Capture, General, Learned, Memory, Permissions, Sources, type SettingsActions, type SettingsData } from './pages'
 import { Privacy } from './Privacy'
 import { YourData } from './YourData'
 import { Recurring } from './Recurring'
@@ -33,6 +33,7 @@ export type SectionId =
   | 'shortcuts'
   | 'recurring'
   | 'learned'
+  | 'memory'
   | 'privacy'
   | 'data'
   | 'permissions'
@@ -46,6 +47,7 @@ const SECTIONS: { id: SectionId; label: string; icon: ComponentType<LucideProps>
   { id: 'shortcuts', label: 'Shortcuts', icon: Command },
   { id: 'recurring', label: 'Recurring', icon: Repeat },
   { id: 'learned', label: 'Learned', icon: GraduationCap },
+  { id: 'memory', label: 'Memory', icon: GraduationCap },
   { id: 'privacy', label: 'Privacy', icon: ShieldCheck },
   { id: 'data', label: 'Your data', icon: Database },
   { id: 'permissions', label: 'Permissions', icon: KeyRound },
@@ -84,7 +86,7 @@ function Settings({ initialSection = 'general', applyTheme = true }: Props) {
   const contentRef = useRef<HTMLDivElement>(null)
 
   const refresh = useCallback(async () => {
-    const [config, account, ragCount, health, sync, nextRules, nextSuggestions, learned, permissions, appInfo, nextShortcuts, speech, apple, skips, courses] =
+    const [config, account, ragCount, health, sync, nextRules, nextSuggestions, learned, memory, permissions, appInfo, nextShortcuts, speech, apple, skips, courses] =
       await Promise.all([
         window.ambient.getConfig(),
         window.ambient.accounts.status(),
@@ -94,6 +96,7 @@ function Settings({ initialSection = 'general', applyTheme = true }: Props) {
         window.ambient.rules.list(),
         window.ambient.rules.suggestions(),
         window.ambient.learned.list(),
+        window.ambient.memory.list(),
         window.ambient.getPermissions(),
         window.ambient.getAppInfo(),
         window.ambient.getShortcuts(),
@@ -102,7 +105,7 @@ function Settings({ initialSection = 'general', applyTheme = true }: Props) {
         window.ambient.skips(),
         window.ambient.courses.list()
       ])
-    setData({ config, account, ragCount, health, sync, learned, permissions, appInfo, speech, apple, skips, courses })
+    setData({ config, account, ragCount, health, sync, learned, memory, permissions, appInfo, speech, apple, skips, courses })
     setRules(nextRules)
     setSuggestions(nextSuggestions)
     setShortcuts(nextShortcuts)
@@ -182,6 +185,7 @@ function Settings({ initialSection = 'general', applyTheme = true }: Props) {
     run,
     busy,
     setLearned: (learned) => setData((current) => (current ? { ...current, learned } : current)),
+    setMemory: (memory) => setData((current) => (current ? { ...current, memory } : current)),
     setApple: (apple) => setData((current) => (current ? { ...current, apple } : current)),
     setSkips: (skips) => setData((current) => (current ? { ...current, skips } : current)),
     setCourses: (courses) => setData((current) => (current ? { ...current, courses } : current))
@@ -211,6 +215,8 @@ function Settings({ initialSection = 'general', applyTheme = true }: Props) {
         return <Recurring rules={rules} suggestions={suggestions} onChange={setRules} onSuggestionsChange={setSuggestions} />
       case 'learned':
         return <Learned data={data} actions={actions} />
+      case 'memory':
+        return <Memory data={data} actions={actions} />
       case 'privacy':
         return <Privacy data={data} actions={actions} />
       case 'data':

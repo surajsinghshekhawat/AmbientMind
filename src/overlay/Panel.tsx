@@ -22,6 +22,7 @@ import { DryRunCard } from './DryRunCard'
 import { SessionPanel } from './SessionPanel'
 import { SkipList } from './SkipList'
 import { TaskRow, type RowActions, type RowView } from './TaskRow'
+import { overlayDragHandlers } from './useOverlayDrag'
 
 export interface PanelProps {
   tasks: Task[]
@@ -382,9 +383,13 @@ export function Panel(props: PanelProps) {
       <p className="sr-only" aria-live="polite">
         {announcement}
       </p>
-      <div className="flex h-12 shrink-0 items-center gap-1.5 pr-2 pl-1.5">
+      <div
+        className="flex h-12 shrink-0 cursor-grab touch-none select-none items-center gap-1.5 pr-2 pl-1.5 active:cursor-grabbing"
+        {...overlayDragHandlers()}
+      >
         <button
           type="button"
+          onPointerDown={(event) => event.stopPropagation()}
           onClick={() => {
             if (proposed.length > 0) void window.ambient.actions.cancelProposed()
             onCollapse()
@@ -395,7 +400,7 @@ export function Panel(props: PanelProps) {
         >
           <Orb look={look} size={40} bare />
         </button>
-        <StatusLine text={status} live={activity !== 'idle'} className="flex-1" />
+        <StatusLine text={status} live={activity !== 'idle'} className="flex-1 cursor-grab active:cursor-grabbing" />
         <IconButton label="Search (/)" active={searching} onClick={() => (searching ? closeSearch() : setSearching(true))}>
           <Search />
         </IconButton>

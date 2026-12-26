@@ -4,10 +4,15 @@ import type { GuidePointer } from '@shared/axFrames'
 import { PointerOverlay } from './PointerOverlay'
 import '../app.css'
 
+function asMarks(target: GuidePointer | GuidePointer[] | null): GuidePointer[] {
+  if (!target) return []
+  return Array.isArray(target) ? target : [target]
+}
+
 function App() {
-  const [target, setTarget] = useState<GuidePointer | null>(null)
-  useEffect(() => window.ambient.onGuidePointer(setTarget), [])
-  return <PointerOverlay target={target} />
+  const [marks, setMarks] = useState<GuidePointer[]>([])
+  useEffect(() => window.ambient.onGuidePointer((target) => setMarks(asMarks(target))), [])
+  return <PointerOverlay targets={marks} />
 }
 
 createRoot(document.getElementById('root')!).render(

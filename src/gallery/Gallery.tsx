@@ -12,9 +12,19 @@ import {
   sampleSuggestion,
   sampleTasks
 } from '../dev/fixtures'
+import type { ActionPreview } from '@shared/actions'
+import { buildBriefing } from '@shared/briefing'
+import type { SessionState } from '@shared/session'
+import type { SkipEntry } from '@shared/skipLog'
 import { Panel, type PanelProps } from '../overlay/Panel'
+import { BriefingCard } from '../overlay/BriefingCard'
+import { DryRunCard } from '../overlay/DryRunCard'
+import { PointerOverlay } from '../overlay/PointerOverlay'
+import { SessionPanel } from '../overlay/SessionPanel'
+import { SkipList } from '../overlay/SkipList'
 import { App as Chat } from '../chat/App'
 import { App as QuickCapture } from '../quickadd/App'
+import { App as Notch } from '../notch/App'
 import { App as Onboarding, STEPS as ONBOARDING_STEPS } from '../onboarding/App'
 import { App as SettingsApp, type SectionId } from '../settings/App'
 import { Button } from '../ui/Button'
@@ -29,6 +39,151 @@ const NOW = Date.now()
 const noop = () => {}
 const tasks = sampleTasks(NOW)
 const suggested = sampleSuggestedTasks(NOW)
+
+const skipNow = new Date(NOW).toISOString()
+const sampleSkips: SkipEntry[] = [
+  {
+    id: 'skip-1',
+    source: 'gmail',
+    sourceId: 'msg-1',
+    subject: 'Your package is waiting',
+    sender: 'service@service.com',
+    reason: 'authority_blocked',
+    detail: 'Claims to be DHL, but the address is service@service.com',
+    createdAt: skipNow
+  },
+  {
+    id: 'skip-2',
+    source: 'gmail',
+    sourceId: 'msg-2',
+    subject: 'Weekly digest from Product Hunt',
+    sender: 'hello@producthunt.com',
+    reason: 'bulk',
+    detail: '',
+    createdAt: skipNow
+  }
+]
+
+const sampleActions: ActionPreview[] = [
+  {
+    id: 'act-1',
+    kind: 'open_url',
+    riskTier: 'ask',
+    preview: 'Open the Gmail thread from Priya',
+    reason: 'You asked to open the source.',
+    status: 'proposed'
+  },
+  {
+    id: 'act-2',
+    kind: 'create_file',
+    riskTier: 'ask',
+    preview: 'Write checklist.md in the Mario session folder',
+    reason: 'Start kit, study mode.',
+    status: 'proposed'
+  }
+]
+
+const sampleSession: SessionState = {
+  choose: null,
+  open: [{ id: 'ws-1', title: 'CS50 Mario' }],
+  view: {
+    workspace: {
+      id: 'ws-1',
+      title: 'CS50 Mario',
+      kind: 'assignment',
+      taskId: 'task-mario',
+      folder: '/Users/me/Courses/cs50/mario',
+      status: 'open',
+      summary: [
+        {
+          text: 'Print a right-aligned pyramid of hashes',
+          quote: 'print a right-aligned pyramid of hashes',
+          source: 'brief'
+        },
+        {
+          text: 'Do not view others’ solutions',
+          quote: 'do not view others’ solutions',
+          source: 'honesty'
+        }
+      ],
+      createdAt: skipNow,
+      updatedAt: skipNow
+    },
+    items: [
+      {
+        id: 'item-1',
+        workspaceId: 'ws-1',
+        kind: 'task',
+        sourceRef: null,
+        title: 'Mario less',
+        snippet: 'Due Friday',
+        body: '',
+        addedBy: 'auto',
+        removed: false,
+        createdAt: skipNow
+      },
+      {
+        id: 'item-2',
+        workspaceId: 'ws-1',
+        kind: 'file',
+        sourceRef: null,
+        title: 'specification.pdf',
+        snippet: 'PDF',
+        body: '',
+        addedBy: 'user',
+        removed: false,
+        createdAt: skipNow
+      }
+    ],
+    steps: [
+      {
+        id: 'step-1',
+        workspaceId: 'ws-1',
+        title: 'Read the brief end to end',
+        estimateMin: 15,
+        dependsOn: [],
+        due: null,
+        status: 'proposed',
+        taskId: null,
+        calendarEventId: null,
+        blockStart: null,
+        blockEnd: null,
+        sortOrder: 0,
+        createdAt: skipNow
+      },
+      {
+        id: 'step-2',
+        workspaceId: 'ws-1',
+        title: 'Sketch the pyramid yourself',
+        estimateMin: 30,
+        dependsOn: ['step-1'],
+        due: null,
+        status: 'proposed',
+        taskId: null,
+        calendarEventId: null,
+        blockStart: null,
+        blockEnd: null,
+        sortOrder: 1,
+        createdAt: skipNow
+      }
+    ],
+    task: { id: 'task-mario', title: 'Mario less', deadline: inHours(48, NOW) }
+  }
+}
+
+const sessionNoop = {
+  onStart: noop as (taskId: string) => void,
+  onResume: noop as (id: string) => void,
+  onHide: noop,
+  onRemoveItem: noop as (id: string) => void,
+  onAddItem: noop as (workspaceId: string, text: string) => void,
+  onAccept: noop as (workspaceId: string) => void,
+  onStartKit: noop as (workspaceId: string) => void,
+  onOpenBrief: noop as (workspaceId: string) => void,
+  onCompose: noop as (workspaceId: string) => void,
+  onLinkFolder: noop as (workspaceId: string) => void
+}
+
 
 const SHORTCUTS: ShortcutStatus[] = [
   { action: 'quickAdd', name: 'Quick add', accelerator: 'Control+Alt+Space', label: '⌃⌥Space', problem: null },
@@ -349,6 +504,24 @@ export function Gallery() {
           </State>
         </Section>
 
+        <Section title="Notch">
+          <State name="Listening">
+            <Backdrops width={460} only={[0]}>
+              <Notch initial={{ phase: 'listening', heard: '', reply: '', level: 0.35 }} />
+            </Backdrops>
+          </State>
+          <State name="Hearing you">
+            <Backdrops width={460} only={[0]}>
+              <Notch initial={{ phase: 'listening', heard: 'buy milk tomorrow', reply: '', level: 0.55 }} />
+            </Backdrops>
+          </State>
+          <State name="Reply">
+            <Backdrops width={460} only={[1]}>
+              <Notch initial={{ phase: 'result', heard: 'buy milk tomorrow', reply: 'Added “Buy milk”', level: 0 }} />
+            </Backdrops>
+          </State>
+        </Section>
+
         <Section title="Onboarding">
           {ONBOARDING_STEPS.map((step, i) => (
             <State key={step} name={`Onboarding ${step}`}>
@@ -362,6 +535,13 @@ export function Gallery() {
         </Section>
 
         <Section title="Settings">
+          <State name="Settings sources classroom">
+            <div className="flex justify-center rounded-xl p-8" style={BACKDROPS[0]!.style}>
+              <MacWindow theme="dark" width={760} height={860}>
+                <SettingsApp initialSection="sources" applyTheme={false} />
+              </MacWindow>
+            </div>
+          </State>
           {SETTINGS_STATES.map(({ section, theme }) => (
             <State key={`${section}-${theme}`} name={`Settings ${section} ${theme}`}>
               <div className="flex justify-center rounded-xl p-8" style={BACKDROPS[theme === 'light' ? 1 : 0]!.style}>
@@ -417,6 +597,64 @@ export function Gallery() {
                     { role: 'assistant', content: '', stopped: true },
                     { role: 'user', content: 'What is due tomorrow?' },
                     { role: 'assistant', content: '', failed: 'Could not reach the model at 127.0.0.1:11435. If the model is not running, start it and try again.' }
+                  ]}
+                />
+              </div>
+            </Backdrops>
+          </State>
+        </Section>
+
+        <Section title="Notice, Help, Do">
+          <State name="Daily briefing">
+            <Backdrops only={[0, 1]}>
+              <div className="glass p-1.5">
+                <BriefingCard briefing={buildBriefing(tasks, NOW)} />
+              </div>
+            </Backdrops>
+          </State>
+          <State name="Why wasn’t this added">
+            <Backdrops only={[0]}>
+              <div className="glass p-1.5">
+                <SkipList skips={sampleSkips} />
+              </div>
+            </Backdrops>
+          </State>
+          <State name="Authority gate">
+            <Backdrops only={[0, 1]}>
+              <PanelState tasks={suggested} />
+            </Backdrops>
+          </State>
+          <State name="Dry-run before a write">
+            <Backdrops only={[0, 1]}>
+              <div className="glass p-1.5">
+                <DryRunCard actions={sampleActions} onApprove={noop} onReject={noop} />
+              </div>
+            </Backdrops>
+          </State>
+          <State name="Work session">
+            <Backdrops only={[0]} width={380}>
+              <div className="glass max-h-[520px] overflow-auto p-1.5">
+                <SessionPanel state={sampleSession} {...sessionNoop} />
+              </div>
+            </Backdrops>
+          </State>
+          <State name="Guide pointer never clicks">
+            <Backdrops only={[0, 2]} width={420}>
+              <div className="relative h-[180px] overflow-hidden rounded-xl bg-fill-2">
+                <p className="absolute top-8 left-10 rounded-control bg-fill px-3 py-1.5 text-body text-ink-1 hairline">Submit</p>
+                <PointerOverlay target={{ label: 'Submit', frame: { x: 40, y: 28, width: 88, height: 32 } }} />
+              </div>
+            </Backdrops>
+          </State>
+          <State name="Guide drawings stay until cleared">
+            <Backdrops only={[0]} width={420}>
+              <div className="relative h-[180px] overflow-hidden rounded-xl bg-fill-2">
+                <p className="absolute top-16 left-8 rounded-control bg-fill px-3 py-1.5 text-body text-ink-1 hairline">Export</p>
+                <p className="absolute top-16 left-52 rounded-control bg-fill px-3 py-1.5 text-body text-ink-1 hairline">Save</p>
+                <PointerOverlay
+                  targets={[
+                    { label: 'Export', frame: { x: 32, y: 64, width: 88, height: 32 }, shape: 'circle' },
+                    { label: 'Save', frame: { x: 208, y: 64, width: 72, height: 32 }, shape: 'box' }
                   ]}
                 />
               </div>

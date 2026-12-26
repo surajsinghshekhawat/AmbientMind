@@ -26,11 +26,13 @@ Questions, requests or complaints: open an issue at https://github.com/surajsing
 | Apple Calendar (Mac only) | Upcoming events | As for Google Calendar | macOS Calendars permission |
 | Apple Reminders (Mac only) | Your reminders lists, read and write | To keep tasks and Reminders in step | macOS Reminders permission |
 | Your name | On a Mac, your own contact card (name and email addresses); on Windows, your Windows user name (or the name you give it in Settings) | So it knows which mail is from you and addressed to you | macOS Contacts permission; nothing on Windows |
-| Microphone | Audio, only while you hold or toggle voice capture | To turn what you say into a task | Microphone permission (macOS, or Windows Settings → Privacy & security → Microphone) |
-| Screen | Text in the front window, only when you ask it to read the screen, and only if you turned screen reading on (off by default) | To make a task from what is in front of you | macOS Screen Recording and Accessibility permissions; nothing extra on Windows |
+| Microphone | Audio, only while you hold or toggle voice capture, or while Wake word is on | To turn what you say into a task, or to hear “Ambi” | Microphone permission (macOS, or Windows Settings → Privacy & security → Microphone) |
+| Screen | Text in the front window, only when you ask it to read the screen, and only if you turned screen reading on (off by default) | To make a task from what is in front of you, point at a control, or press/type/scroll after you confirm | macOS Screen Recording and Accessibility permissions; Windows UI Automation for the helper |
 | What you type | Tasks, chat messages, notes about yourself in Settings | To do what you ask | Nothing |
 
 Every permission is optional. Turn any of them off and the rest of the app keeps working.
+
+**Guide and Drive.** “Where is Export?” only points. “Click Export” shows a dry-run and waits for you to confirm. Password managers and password fields are never read or filled. Screen text is treated as data, not as orders. Drive stays on this computer; frames go only to the local helper and, if needed, local Ollama.
 
 ## What stays on your computer, and for how long
 
@@ -44,6 +46,7 @@ Everything below is in AmbientMind's data folder (Settings → About → Data fo
 | Examples that guide the AI: short mail excerpts and the tasks you kept from them | The newest 2,000 |
 | Which suggestions you accepted or dismissed | The newest 5,000 |
 | Recurring-task rules | Until you delete them |
+| Memory: role, facts you asked it to remember, apps you open | Until you forget them in Settings → Memory |
 | Chat | The last 40 messages |
 | AI call log: which model, when, how long and how many characters, never what was asked | About 1 MB, oldest trimmed first |
 | Network log: time, method, host, a path with ids masked, and status, never what was sent | About 1 MB, oldest trimmed first |

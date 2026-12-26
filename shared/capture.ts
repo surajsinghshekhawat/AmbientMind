@@ -1,4 +1,5 @@
 import { parseRecurrence, type ParsedRecurrence } from './recurrence'
+import { stripTaskLead } from './spokenCommand'
 import type { TaskPriority } from './types'
 import { isScreenCaptureIntent } from './voiceIntent'
 
@@ -81,8 +82,6 @@ function findRelative(text: string, now: Date): { minutes: number; days: number;
   if (nextWeek) return { minutes: 0, days: ((8 - now.getDay()) % 7) || 7, match: nextWeek[0] }
   return null
 }
-
-const ASKING = /^(?:please\s+)?(?:remind me to|remember to|don'?t forget to|i need to|i have to|need to)\s+/i
 
 function findTime(text: string): (Found & { minutes: number }) | null {
   if (/\b(?:at\s+)?noon\b/i.test(text)) {
@@ -180,7 +179,8 @@ export function parseCapture(input: string, now: Date = new Date()): ParsedCaptu
   else if (/\blow priority\b/i.test(text)) priority = 'low'
   title = title.replace(/\s*!+\s*$/, '').replace(/\b(?:asap|high priority|low priority)\b/gi, ' ')
 
-  if (ASKING.test(title) && title.replace(ASKING, '').trim()) title = title.replace(ASKING, '')
+  const stripped = stripTaskLead(title)
+  if (stripped) title = stripped
 
   const relative = findRelative(title, now)
   let deadline: Date | null = null
@@ -227,6 +227,8 @@ export function parseCapture(input: string, now: Date = new Date()): ParsedCaptu
   // "Urgent: pay rent", "pay rent, urgent": a tag, once the dates are out.
   // In the middle it's content ("reply to the urgent mail").
   if (priority) title = tidy(title).replace(PRIORITY_TAG, '')
+  const again = stripTaskLead(title)
+  if (again) title = again.replace(/^to\s+/i, '')
   const tidied = tidy(title) || text
   return {
     // Capitalised here, since the model is no longer always asked to.
