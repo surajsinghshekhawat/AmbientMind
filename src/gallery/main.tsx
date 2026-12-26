@@ -12,6 +12,13 @@ installMockAmbient({
     { title: 'Weekly digest from Product Hunt', deletes: 5 },
     { title: 'Rate your recent order', deletes: 3 }
   ],
+  memory: {
+    role: 'teacher',
+    facts: [
+      { id: 'fact-1', text: 'I teach CS50 on Tuesdays', source: 'user' },
+      { id: 'fact-2', text: 'Office hours are Tuesday 4–5', source: 'user' }
+    ]
+  },
   permissions: [
     { kind: 'microphone', status: 'granted', help: null, canOpenSettings: true },
     {

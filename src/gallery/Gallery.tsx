@@ -355,7 +355,7 @@ function MacWindow({ theme, width, height, children }: { theme: 'light' | 'dark'
 
 function SettingsWindow({ section, theme }: { section: SectionId; theme: 'light' | 'dark' }) {
   return (
-    <MacWindow theme={theme} width={760} height={560}>
+    <MacWindow theme={theme} width={760} height={780}>
       <SettingsApp initialSection={section} applyTheme={false} />
     </MacWindow>
   )
@@ -371,6 +371,7 @@ const SETTINGS_STATES: { section: SectionId; theme: 'light' | 'dark' }[] = [
   { section: 'shortcuts', theme: 'dark' },
   { section: 'recurring', theme: 'light' },
   { section: 'learned', theme: 'dark' },
+  { section: 'memory', theme: 'light' },
   { section: 'privacy', theme: 'light' },
   { section: 'data', theme: 'dark' },
   { section: 'permissions', theme: 'dark' },
