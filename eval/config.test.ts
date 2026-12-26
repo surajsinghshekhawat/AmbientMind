@@ -54,6 +54,19 @@ test('launch at login is off until the user turns it on', () => {
   assert.equal(sanitizeConfig({}).launchAtLogin, false)
 })
 
+test('wake word is off until the user turns it on', () => {
+  assert.equal(DEFAULT_CONFIG.wakeWord, false)
+  assert.equal(sanitizeConfig({}).wakeWord, false)
+  assert.equal(sanitizeConfig({ wakeWord: true }).wakeWord, true)
+})
+
+test('companion mode defaults to Background and rejects unknown values', () => {
+  assert.equal(DEFAULT_CONFIG.companionMode, 'background')
+  assert.equal(sanitizeConfig({}).companionMode, 'background')
+  assert.equal(sanitizeConfig({ companionMode: 'drive' }).companionMode, 'drive')
+  assert.equal(sanitizeConfig({ companionMode: 'click' as never }).companionMode, 'background')
+})
+
 test('booleans must be booleans', () => {
   const config = sanitizeConfig({ calendarWriteBack: 'yes' as never, launchAtLogin: 1 as never })
   assert.equal(config.calendarWriteBack, DEFAULT_CONFIG.calendarWriteBack)
@@ -69,6 +82,18 @@ test('theme and shortcut overrides are checked, never trusted', () => {
   assert.deepEqual(config.shortcuts, { chat: 'Control+Alt+K' })
   assert.deepEqual(sanitizeConfig({ shortcuts: 'nope' as never }).shortcuts, {})
   assert.equal(sanitizeConfig({ theme: 'light' }).theme, 'light')
+})
+
+test('a dragged overlay position is kept, and a half-written one is dropped', () => {
+  const kept = sanitizeConfig({ overlayAnchorX: 120, overlayAnchorY: 80 })
+  assert.equal(kept.overlayAnchorX, 120)
+  assert.equal(kept.overlayAnchorY, 80)
+  const half = sanitizeConfig({ overlayAnchorX: 120, overlayAnchorY: null })
+  assert.equal(half.overlayAnchorX, null)
+  assert.equal(half.overlayAnchorY, null)
+  const bad = sanitizeConfig({ overlayAnchorX: Number.NaN, overlayAnchorY: 10 })
+  assert.equal(bad.overlayAnchorX, null)
+  assert.equal(bad.overlayAnchorY, null)
 })
 
 test('AI engine and auto-accept only take values the app understands', () => {

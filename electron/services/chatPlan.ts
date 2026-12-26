@@ -6,6 +6,8 @@ import { sortByUrgency } from '@shared/urgency'
 import { formatPromptTime } from '@shared/promptTime'
 import type { ChatTurn, Task, TaskPriority } from '@shared/types'
 import { parseOpenRequest } from '@shared/actions'
+import { resolveAppName } from '@shared/desktopCommands'
+import { parseCompanionIntent } from '@shared/intent'
 import { CHAT_ACTIONS, CHAT_KINDS, CHAT_SCHEMA, buildChatSystem } from '../../prompts/chat'
 import { buildAboutBlock } from '../../prompts/taskExtraction'
 import { generate } from './ai'
@@ -69,6 +71,7 @@ export type ResolvedAction =
   | { kind: 'repeat'; title: string; weekdays: number[]; time: string; priority: TaskPriority }
   | { kind: 'open_url'; url: string }
   | { kind: 'open_path'; path: string }
+  | { kind: 'open_app'; name: string; target: string }
   | { kind: 'failed'; reason: string }
 
 export interface ChatContext {
@@ -343,11 +346,20 @@ export function resolveActions(rawActions: unknown[], context: ChatContext, open
       }
       case 'open': {
         const target = parseOpenRequest(`open ${raw.title ?? ''} ${raw.task ?? ''}`) ?? parseOpenRequest(context.message)
-        if (!target) {
-          resolved.push({ kind: 'failed', reason: 'I need a file or a link to open.' })
+        if (target) {
+          resolved.push(target)
           break
         }
-        resolved.push(target)
+        const spoken = parseCompanionIntent(context.message) ?? parseCompanionIntent(`open ${raw.title ?? raw.task ?? ''}`)
+        if (spoken?.kind === 'open-app') {
+          const os = process.platform === 'win32' ? 'win' : 'mac'
+          const launched = resolveAppName(spoken.name, os)
+          if (launched) {
+            resolved.push({ kind: 'open_app', name: spoken.name, target: launched })
+            break
+          }
+        }
+        resolved.push({ kind: 'failed', reason: 'I need a file, a link, or an app name to open.' })
         break
       }
     }

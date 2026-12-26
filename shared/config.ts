@@ -1,3 +1,4 @@
+import { isCompanionMode } from './companionMode'
 import { isRemindBefore } from './dueAlerts'
 import { normalizePauseAiUntil } from './pauseAi'
 import { isValidAccelerator, SHORTCUT_NAMES, type ShortcutAction, type ShortcutSet } from './shortcuts'
@@ -53,6 +54,12 @@ function bool(value: unknown, fallback: boolean): boolean {
   return typeof value === 'boolean' ? value : fallback
 }
 
+function pair(x: unknown, y: unknown): { overlayAnchorX: number; overlayAnchorY: number } | { overlayAnchorX: null; overlayAnchorY: null } {
+  const left = typeof x === 'number' && Number.isFinite(x) ? x : null
+  const top = typeof y === 'number' && Number.isFinite(y) ? y : null
+  return left != null && top != null ? { overlayAnchorX: left, overlayAnchorY: top } : { overlayAnchorX: null, overlayAnchorY: null }
+}
+
 /**
  * Applied on every save and on load, so a hand-edited or corrupt file can
  * never put a NaN or a wrong type into the running app. Text is trimmed here,
@@ -64,6 +71,7 @@ export function sanitizeConfig(raw: Partial<Config>): Config {
     overlayCorner: CORNERS.includes(raw.overlayCorner as OverlayCorner)
       ? (raw.overlayCorner as OverlayCorner)
       : d.overlayCorner,
+    ...pair(raw.overlayAnchorX, raw.overlayAnchorY),
     overlayOpacity: num(raw.overlayOpacity, d.overlayOpacity, 0.4, 1),
     overlayWidth: num(raw.overlayWidth, d.overlayWidth, 280, 560, true),
     workHoursStart: num(raw.workHoursStart, d.workHoursStart, 0, 23, true),
@@ -89,6 +97,8 @@ export function sanitizeConfig(raw: Partial<Config>): Config {
     pauseAiUntil: normalizePauseAiUntil(raw.pauseAiUntil),
     screenReading: bool(raw.screenReading, d.screenReading),
     speakReplies: bool(raw.speakReplies, d.speakReplies),
+    wakeWord: bool(raw.wakeWord, d.wakeWord),
+    companionMode: isCompanionMode(raw.companionMode) ? raw.companionMode : d.companionMode,
     excludedApps: names(raw.excludedApps),
     contentProtection: bool(raw.contentProtection, d.contentProtection),
     quietMode: bool(raw.quietMode, d.quietMode),

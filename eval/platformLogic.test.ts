@@ -44,6 +44,54 @@ test('a panel taller than the screen is capped at the work area', () => {
   assert.equal(bounds.height, 1055 - 32)
 })
 
+test('a dragged orb sits where it was dropped, not in a corner', () => {
+  const bounds = overlayBounds({
+    workArea: secondDisplay,
+    corner: 'top-right',
+    width: 380,
+    expanded: false,
+    anchor: { x: 1600, y: 400 }
+  })
+  assert.deepEqual(bounds, { x: 1600, y: 400, width: 64, height: 64 })
+})
+
+test('a dragged orb is clamped to the work area', () => {
+  const off = overlayBounds({
+    workArea: secondDisplay,
+    corner: 'top-left',
+    width: 380,
+    expanded: false,
+    anchor: { x: 0, y: 0 }
+  })
+  assert.equal(off.x, secondDisplay.x + 16)
+  assert.equal(off.y, secondDisplay.y + 16)
+
+  const far = overlayBounds({
+    workArea: secondDisplay,
+    corner: 'top-left',
+    width: 380,
+    expanded: false,
+    anchor: { x: 9000, y: 9000 }
+  })
+  assert.equal(far.x, secondDisplay.x + secondDisplay.width - 64 - 16)
+  assert.equal(far.y, secondDisplay.y + secondDisplay.height - 64 - 16)
+})
+
+test('the open panel from a dragged orb stays on the display', () => {
+  const bounds = overlayBounds({
+    workArea: secondDisplay,
+    corner: 'top-right',
+    width: 380,
+    expanded: true,
+    contentHeight: 300,
+    anchor: { x: secondDisplay.x + secondDisplay.width - 80, y: 400 }
+  })
+  assert.equal(bounds.width, 380)
+  assert.equal(bounds.height, 300)
+  assert.ok(bounds.x + bounds.width <= secondDisplay.x + secondDisplay.width - 16)
+  assert.ok(bounds.y >= secondDisplay.y + 16)
+})
+
 test('the Dock icon shows while any window needs it and hides after the last closes', () => {
   const calls: string[] = []
   let now = 0

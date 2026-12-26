@@ -16,6 +16,8 @@ let displayId: number | null = null
 let quitting = false
 /** Reported by the renderer: the panel is exactly as tall as its content. */
 let panelHeight = PANEL_START_HEIGHT
+/** Last dragged top-left, in screen pixels. Null means use the configured corner. */
+let liveAnchor: { x: number; y: number } | null = null
 
 function cursorDisplay(): Display {
   return screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
@@ -28,13 +30,24 @@ function currentDisplay(followCursor: boolean): Display {
   return display
 }
 
+function configAnchor(config: Config): { x: number; y: number } | null {
+  if (config.overlayAnchorX == null || config.overlayAnchorY == null) return null
+  return { x: config.overlayAnchorX, y: config.overlayAnchorY }
+}
+
+function currentAnchor() {
+  return liveAnchor ?? configAnchor(currentConfig)
+}
+
 function boundsFor(followCursor = false) {
+  const anchor = currentAnchor()
   return overlayBounds({
-    workArea: currentDisplay(followCursor).workArea,
+    workArea: currentDisplay(followCursor && !anchor).workArea,
     corner: currentConfig.overlayCorner,
     width: currentConfig.overlayWidth,
     expanded,
-    contentHeight: panelHeight
+    contentHeight: panelHeight,
+    anchor
   })
 }
 
@@ -109,7 +122,46 @@ export function createOverlayWindow(config: Config = DEFAULT_CONFIG): BrowserWin
   overlayWindow.on('closed', () => {
     overlayWindow = null
   })
-  overlayWindow.webContents.on('did-finish-load', () => applyWindowShape())
+  overlayWindow.webContents.on('console-message', (event) => {
+    if (event.level === 'error' || event.level === 'warning') console.error('[overlay:page]', event.message)
+  })
+  overlayWindow.webContents.on('did-fail-load', (_event, code, desc, url) => {
+    console.error('[overlay:fail]', code, desc, url)
+  })
+  overlayWindow.webContents.on('render-process-gone', (_event, details) => {
+    console.error('[overlay:gone]', details.reason, details.exitCode)
+  })
+  overlayWindow.webContents.on('did-finish-load', () => {
+    applyWindowShape()
+    const win = overlayWindow
+    if (!win) return
+    win.showInactive()
+    console.log(
+      '[overlay]',
+      JSON.stringify({
+        url: win.webContents.getURL(),
+        visible: win.isVisible(),
+        opacity: win.getOpacity(),
+        bounds: win.getBounds(),
+        displays: screen.getAllDisplays().map((d) => ({
+          id: d.id,
+          bounds: d.bounds,
+          workArea: d.workArea
+        }))
+      })
+    )
+    if (process.env.AMBIENTMIND_DUMP_OVERLAY === '1') {
+      setTimeout(() => {
+        void win.webContents.capturePage().then((image) => {
+          const { mkdirSync, writeFileSync } = require('node:fs') as typeof import('node:fs')
+          const out = join(app.getAppPath(), '.local', 'shots', 'live-orb.png')
+          mkdirSync(join(app.getAppPath(), '.local', 'shots'), { recursive: true })
+          writeFileSync(out, image.toPNG())
+          console.log('[overlay] wrote', out, image.getSize(), 'bounds', win.getBounds())
+        })
+      }, 1200)
+    }
+  })
 
   screen.on('display-metrics-changed', () => reposition())
   screen.on('display-added', () => reposition())
@@ -129,7 +181,22 @@ function reposition(followCursor = false) {
 
 export function applyOverlayConfig(config: Config) {
   currentConfig = config
+  liveAnchor = configAnchor(config)
   reposition()
+}
+
+/** Live-drag: `x`,`y` are the window's top-left in screen pixels. */
+export function moveOverlayWindow(x: number, y: number) {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return
+  liveAnchor = { x, y }
+  displayId = screen.getDisplayNearestPoint({ x, y }).id
+  overlayWindow?.setBounds(boundsFor(false))
+  applyWindowShape()
+}
+
+export function overlayScreenPosition() {
+  const bounds = overlayWindow?.getBounds()
+  return bounds ? { x: bounds.x, y: bounds.y } : null
 }
 
 /** Esc on a dry-run card is handled in the renderer; collapsing the overlay also cancels. */
@@ -141,8 +208,8 @@ export function setOverlayExpanded(next: boolean) {
   const collapsing = expanded && !next
   if (next !== expanded) {
     expanded = next
-    // Opened from the tray or a shortcut, the list belongs where you are looking.
-    reposition(next)
+    // Tray/shortcut expand follows the cursor unless the orb was dragged somewhere.
+    reposition(next && !currentAnchor())
   }
   if (collapsing) onCollapse?.()
   applyFocus()

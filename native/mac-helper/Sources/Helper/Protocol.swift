@@ -136,6 +136,30 @@ enum Methods {
     "ax.frames": { params, reply in
       DispatchQueue.global(qos: .userInitiated).async { reply(Context.frames(params)) }
     },
+    "ui.press": { params, reply in
+      DispatchQueue.global(qos: .userInitiated).async { reply(Drive.press(params)) }
+    },
+    "ui.type": { params, reply in
+      DispatchQueue.global(qos: .userInitiated).async { reply(Drive.type(params)) }
+    },
+    "ui.scroll": { params, reply in
+      DispatchQueue.global(qos: .userInitiated).async { reply(Drive.scroll(params)) }
+    },
+    "ui.find": { params, reply in
+      DispatchQueue.global(qos: .userInitiated).async { reply(Drive.findInWindow(params)) }
+    },
+    "ui.move": { params, reply in
+      DispatchQueue.global(qos: .userInitiated).async { reply(Drive.move(params)) }
+    },
+    "ui.hotkey": { params, reply in
+      DispatchQueue.global(qos: .userInitiated).async { reply(Drive.hotkey(params)) }
+    },
+    "ui.click": { params, reply in
+      DispatchQueue.global(qos: .userInitiated).async { reply(Drive.click(params)) }
+    },
+    "ui.typeText": { params, reply in
+      DispatchQueue.global(qos: .userInitiated).async { reply(Drive.typeText(params)) }
+    },
     "capture.windowOCR": { params, reply in
       guard let windowId = (params["windowId"] as? NSNumber)?.uint32Value else {
         return reply(.failure(HelperError("bad_request", "windowId is required")))
@@ -152,6 +176,7 @@ enum Methods {
       DispatchQueue.global(qos: .userInitiated).async { reply(OCR.recognize(data: data)) }
     },
     "system.busy": { _, reply in reply(.success(SystemState.busy())) },
+    "system.bluetooth": { params, reply in reply(.success(SystemState.bluetooth(params))) },
     "contacts.me": { _, reply in reply(.success(MeCard.me())) },
     "speech.status": { _, reply in LiveSpeech.status(reply) },
     "speech.install": { _, reply in LiveSpeech.install(reply) },
@@ -194,7 +219,7 @@ enum Methods {
       "responsibleApp": json(ResponsibleApp.bundleIdentifier),
       "responsiblePid": Int(ResponsibleApp.pid),
       "parentApp": json(ResponsibleApp.parentBundleIdentifier),
-      "features": ["perms", "context", "ax", "capture", "ocr", "system", "contacts", "speech", "hotkey", "eventkit", "llm", "pdf"],
+      "features": ["perms", "context", "ax", "drive", "capture", "ocr", "system", "contacts", "speech", "hotkey", "eventkit", "llm", "pdf"],
     ]
   }
 }

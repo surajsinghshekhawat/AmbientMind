@@ -6,6 +6,7 @@ import { DEFAULT_CONFIG } from '@shared/types'
 import { Orb } from '@/ui/Orb'
 import { ToastProvider } from '@/ui/Toast'
 import { Panel } from './Panel'
+import { consumeDragClick, overlayDragHandlers } from './useOverlayDrag'
 
 const CLOCK_TICK_MS = 30_000
 /** Collapsed, the orb only shows urgency by the hour and a count by the day. */
@@ -107,16 +108,22 @@ export function App() {
     const label = ['AmbientMind', look.badge !== null && `${look.badge} due today`, look.attention && 'needs attention']
       .filter(Boolean)
       .join(', ')
+    const expand = () => {
+      if (consumeDragClick()) return
+      void window.ambient.setOverlayExpanded(true)
+    }
+    const drag = overlayDragHandlers(expand)
     return (
       <div className="grid h-full w-full place-items-center">
         <button
           type="button"
-          onClick={() => void window.ambient.setOverlayExpanded(true)}
-          aria-label={`${label}: ${look.peek}`}
-          title={look.peek}
-          className="rounded-full outline-none transition-transform duration-300 ease-[var(--ease-spring)] hover:scale-[1.06] active:scale-95"
+          aria-label={`${label}: ${look.peek}. Drag to move.`}
+          title="Drag to move, click to open"
+          className="cursor-grab touch-none select-none rounded-full outline-none transition-transform duration-300 ease-[var(--ease-spring)] hover:scale-[1.06] active:scale-95 active:cursor-grabbing"
+          onClick={expand}
+          {...drag}
         >
-          <Orb look={look} />
+          <Orb look={look} floating />
         </button>
       </div>
     )

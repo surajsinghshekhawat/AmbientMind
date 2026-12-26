@@ -23,8 +23,22 @@ import type { ChatReply, Task } from '@shared/types'
 import { generate } from './ai'
 import { submit } from './actions'
 import { loadConfig } from './config'
+import { getMemoryRole } from './memoryStore'
 import { embed } from './ollama'
-import { KIT_SCHEMA, PLAN_SCHEMA, TRUTH_SCHEMA, buildKitPrompt, buildPlanPrompt, buildTruthPrompt } from '../../prompts/session'
+import {
+  CONSTRAINT_MAX_TOKENS,
+  CONSTRAINT_SCHEMA,
+  KIT_MAX_TOKENS,
+  KIT_SCHEMA,
+  PLAN_SCHEMA,
+  TRUTH_MAX_TOKENS,
+  TRUTH_SCHEMA,
+  buildConstraintPrompt,
+  buildKitPrompt,
+  buildPlanPrompt,
+  buildTruthPrompt,
+  formatConstraintList
+} from '../../prompts/session'
 import { indexFolder, searchFolder } from './fileIndex'
 import { getTask, getTaskStore, listActive } from './taskStore'
 import { nearestExamples } from './vectorStore'
@@ -325,6 +339,10 @@ export async function startKit(workspaceId: string): Promise<{ view: SessionView
   const truth = workspace.summary.map((line) => line.text)
   const pack = items.map((item) => `${item.title}\n${item.body}`).join('\n')
   const includeSkeleton = looksLikeCode(workspace.title, pack)
+  const constraints = await listConstraints(
+    workspace.title,
+    items.map((item) => ({ id: item.id, title: item.title, body: item.body || item.snippet || item.title }))
+  )
   let files = fallbackKit({
     title: workspace.title,
     deadline: task?.deadline ?? null,
@@ -336,14 +354,16 @@ export async function startKit(workspaceId: string): Promise<{ view: SessionView
       title: workspace.title,
       deadline: task?.deadline ?? null,
       truth: truth.map((line) => `- ${line}`).join('\n'),
-      includeSkeleton
+      includeSkeleton,
+      constraints,
+      role: getMemoryRole()
     })
     const result = await generate({
       purpose: 'chat',
       system: prompt.system,
       user: prompt.user,
       schema: KIT_SCHEMA,
-      maxTokens: 700
+      maxTokens: KIT_MAX_TOKENS
     })
     const parsed = RawKit.safeParse(JSON.parse(result.content))
     if (parsed.success) {
@@ -551,18 +571,51 @@ function titleOverlap(a: string, b: string): boolean {
   return left.some((word) => right.includes(word))
 }
 
+
+const RawConstraints = z.object({
+  constraints: z.array(
+    z.object({
+      type: z.enum(['deliverable', 'prohibition', 'limit', 'submission', 'integrity']),
+      text: z.string(),
+      quote: z.string()
+    })
+  )
+})
+
+async function listConstraints(
+  title: string,
+  sources: { id: string; title: string; body: string }[]
+): Promise<string> {
+  if (sources.length === 0) return ''
+  try {
+    const prompt = buildConstraintPrompt({ title, sources })
+    const result = await generate({
+      purpose: 'chat',
+      system: prompt.system,
+      user: prompt.user,
+      schema: CONSTRAINT_SCHEMA,
+      maxTokens: CONSTRAINT_MAX_TOKENS
+    })
+    const parsed = RawConstraints.safeParse(JSON.parse(result.content))
+    if (!parsed.success) return ''
+    return formatConstraintList(parsed.data.constraints)
+  } catch {
+    return ''
+  }
+}
+
 async function fillTruth(workspaceId: string, task: Task): Promise<void> {
   const items = listWorkspaceItems(workspaceId)
   const sources = items.map((item) => ({ id: item.id, title: item.title, body: item.body || item.snippet || item.title }))
   let lines: TruthLine[] = fallbackTruth(task, items)
   try {
-    const prompt = buildTruthPrompt({ title: task.title, deadline: task.deadline, sources })
+    const prompt = buildTruthPrompt({ title: task.title, deadline: task.deadline, sources, role: getMemoryRole() })
     const result = await generate({
       purpose: 'chat',
       system: prompt.system,
       user: prompt.user,
       schema: TRUTH_SCHEMA,
-      maxTokens: 500
+      maxTokens: TRUTH_MAX_TOKENS
     })
     const parsed = RawTruth.safeParse(JSON.parse(result.content))
     if (parsed.success) lines = [...lines, ...parsed.data.lines]
@@ -617,7 +670,7 @@ async function fillPlan(workspaceId: string, task: Task): Promise<void> {
     { title: 'Draft a first pass', estimateMin: 90, dependsOn: ['Outline the work'] }
   ]
   try {
-    const prompt = buildPlanPrompt({ title: task.title, deadline: task.deadline, truth })
+    const prompt = buildPlanPrompt({ title: task.title, deadline: task.deadline, truth, role: getMemoryRole() })
     const result = await generate({
       purpose: 'chat',
       system: prompt.system,

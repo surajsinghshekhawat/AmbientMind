@@ -33,6 +33,8 @@ interface Props {
   size?: number
   /** Bare: no disc, for use inside the panel header. */
   bare?: boolean
+  /** Collapsed overlay: a ring that still reads on a dark or light desktop. */
+  floating?: boolean
 }
 
 /**
@@ -63,7 +65,7 @@ function Dots({ look, px, wake }: { look: OrbLook; px: number; wake: number }) {
   )
 }
 
-export function Orb({ look, size = 48, bare }: Props) {
+export function Orb({ look, size = 48, bare, floating }: Props) {
   const [wake, setWake] = useState(0)
   const inner = Math.round(size * 0.86)
   if (bare) return <Dots look={look} px={inner} wake={wake} />
@@ -76,7 +78,12 @@ export function Orb({ look, size = 48, bare }: Props) {
   return (
     <span className="relative grid place-items-center" style={{ width: box, height: box }} onPointerEnter={() => setWake((n) => n + 1)}>
       <span
-        className="grid place-items-center rounded-full bg-glass shadow-[inset_0_0_0_0.5px_var(--hairline-2),0_0_0_0.5px_var(--edge)]"
+        className={cn(
+          'grid place-items-center rounded-full bg-glass',
+          floating
+            ? 'shadow-[inset_0_0_0_1px_color-mix(in_oklch,var(--ink-1)_50%,transparent),0_0_0_1px_var(--edge),0_10px_28px_oklch(0_0_0/0.45)]'
+            : 'shadow-[inset_0_0_0_0.5px_var(--hairline-2),0_0_0_0.5px_var(--edge)]'
+        )}
         style={{ width: size, height: size }}
       >
         <Dots look={look} px={inner} wake={wake} />

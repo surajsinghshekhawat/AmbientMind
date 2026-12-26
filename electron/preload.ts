@@ -31,6 +31,8 @@ const api = {
   setOverlayExpanded: (expanded: boolean): Promise<void> =>
     ipcRenderer.invoke(IPC.SetOverlayExpanded, expanded),
   getOverlayExpanded: (): Promise<boolean> => ipcRenderer.invoke(IPC.GetOverlayExpanded),
+  moveOverlay: (x: number, y: number) => ipcRenderer.send(IPC.MoveOverlay, x, y),
+  endOverlayMove: (): Promise<{ x: number; y: number } | null> => ipcRenderer.invoke(IPC.EndOverlayMove),
   onOverlayExpanded: (handler: (expanded: boolean) => void): (() => void) => {
     const listener = (_event: unknown, expanded: boolean) => handler(expanded)
     ipcRenderer.on(IPC.OverlayExpandedChanged, listener)
@@ -88,8 +90,8 @@ const api = {
     }
   },
 
-  onGuidePointer: (handler: (target: GuidePointer | null) => void): (() => void) => {
-    const listener = (_event: unknown, target: GuidePointer | null) => handler(target)
+  onGuidePointer: (handler: (target: GuidePointer | GuidePointer[] | null) => void): (() => void) => {
+    const listener = (_event: unknown, target: GuidePointer | GuidePointer[] | null) => handler(target)
     ipcRenderer.on(IPC.GuidePointer, listener)
     return () => {
       ipcRenderer.off(IPC.GuidePointer, listener)
@@ -198,6 +200,15 @@ const api = {
       ipcRenderer.invoke(IPC.ForgetLearned, title)
   },
 
+  memory: {
+    list: (): Promise<{ role: 'student' | 'teacher' | 'both' | null; facts: { id: string; text: string; source: string }[] }> =>
+      ipcRenderer.invoke(IPC.GetMemory),
+    forget: (id: string): Promise<{ role: 'student' | 'teacher' | 'both' | null; facts: { id: string; text: string; source: string }[] }> =>
+      ipcRenderer.invoke(IPC.ForgetMemory, id),
+    setRole: (role: 'student' | 'teacher' | 'both' | null): Promise<{ role: 'student' | 'teacher' | 'both' | null; facts: { id: string; text: string; source: string }[] }> =>
+      ipcRenderer.invoke(IPC.SetMemoryRole, role)
+  },
+
   getHealth: (): Promise<HealthReport> => ipcRenderer.invoke(IPC.GetHealth),
   getSyncSummary: (): Promise<SyncSummary> => ipcRenderer.invoke(IPC.GetSyncSummary),
 
@@ -287,7 +298,37 @@ const api = {
       return () => {
         ipcRenderer.off(IPC.QuickAddHold, listener)
       }
+    },
+    onListen: (handler: () => void): (() => void) => {
+      const listener = () => handler()
+      ipcRenderer.on(IPC.QuickAddListen, listener)
+      return () => {
+        ipcRenderer.off(IPC.QuickAddListen, listener)
+      }
     }
+  },
+
+  wake: {
+    heard: (text: string) => ipcRenderer.send(IPC.WakeHeard, text),
+    onListen: (handler: (on: boolean) => void): (() => void) => {
+      const listener = (_event: unknown, on: boolean) => handler(on)
+      ipcRenderer.on(IPC.WakeListen, listener)
+      return () => {
+        ipcRenderer.off(IPC.WakeListen, listener)
+      }
+    }
+  },
+
+  notch: {
+    setHeight: (height: number) => ipcRenderer.send(IPC.NotchHeight, height),
+    onState: (handler: (state: import('@shared/notch').NotchState) => void): (() => void) => {
+      const listener = (_event: unknown, state: import('@shared/notch').NotchState) => handler(state)
+      ipcRenderer.on(IPC.NotchState, listener)
+      return () => {
+        ipcRenderer.off(IPC.NotchState, listener)
+      }
+    },
+    dismiss: () => ipcRenderer.send(IPC.NotchDismiss)
   },
 
   appleSources: {

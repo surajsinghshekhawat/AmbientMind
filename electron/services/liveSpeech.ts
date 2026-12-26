@@ -28,12 +28,25 @@ export function speechEngine(): SpeechEngineInfo {
   }
 }
 
+let refreshing: Promise<void> | null = null
+
 async function refresh(): Promise<void> {
   try {
     status = await helperRequest('speech.status', {}, { timeoutMs: 10_000 })
   } catch {
     status = null
   }
+}
+
+/** Wake must not fall back to Whisper just because status has not arrived yet. */
+export async function ensureSpeechStatus(): Promise<SpeechEngineInfo> {
+  if (!isMac || !helperReady()) return speechEngine()
+  if (status) return speechEngine()
+  refreshing ??= refresh().finally(() => {
+    refreshing = null
+  })
+  await refreshing
+  return speechEngine()
 }
 
 /** Live words and the input level go to whoever is listening: Quick Capture. */
@@ -73,8 +86,9 @@ function hints(userName: string): string[] {
   return [...words].slice(0, 100)
 }
 
-export async function startLiveSpeech(userName: string): Promise<void> {
-  await helperRequest('speech.start', { hints: hints(userName) }, { timeoutMs: 15_000 })
+export async function startLiveSpeech(userName: string, extraHints: string[] = []): Promise<void> {
+  const all = [...hints(userName), ...extraHints]
+  await helperRequest('speech.start', { hints: [...new Set(all)].slice(0, 100) }, { timeoutMs: 15_000 })
 }
 
 export async function stopLiveSpeech(): Promise<string> {
@@ -84,6 +98,14 @@ export async function stopLiveSpeech(): Promise<string> {
 
 export function cancelLiveSpeech(): void {
   void helperRequest('speech.cancel', {}).catch(() => {})
+}
+
+export async function cancelLiveSpeechAndWait(): Promise<void> {
+  try {
+    await helperRequest('speech.cancel', {}, { timeoutMs: 5_000 })
+  } catch {
+    // Already stopped, or the helper is gone. The mic is not ours to hold.
+  }
 }
 
 /** Fetches the system speech model. Only ever started by the user. */

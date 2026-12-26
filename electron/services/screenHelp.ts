@@ -2,12 +2,11 @@ import { matchAxFrame, parseAxFramesResult, parseScreenHelp, type ScreenHelpInte
 import { HelperError } from '@shared/helperProtocol'
 import type { QuietReason } from '@shared/quiet'
 import { describeQuiet } from '@shared/quiet'
-import { EXCLUDED_BUNDLE_IDS, MIN_SCREEN_CHARS, userExcluded } from '@shared/screenRead'
+import { EXCLUDED_BUNDLE_IDS, EXCLUDED_WIN_PROCESSES, MIN_SCREEN_CHARS, userExcluded } from '@shared/screenRead'
 import type { ChatReply } from '@shared/types'
 import { buildScreenExplainPrompt } from '../../prompts/screenHelp'
 import { helperHas, helperReady, helperRequest } from '../native/helper'
 import { hideGuidePointer, showGuidePointer } from '../pointer'
-import { isMac } from '../platform'
 import { generate } from './ai'
 import { readAxText, ScreenRefused } from './screenContext'
 
@@ -29,13 +28,15 @@ function reply(text: string): ChatReply {
 
 function gate(options: ScreenHelpOptions): ChatReply | null {
   if (!options.screenReading) {
-    return reply('Turn on Read the screen in Settings → Capture to point at a control or explain what’s on the window.')
+    return reply(
+      'Read the screen is off. Open Settings → Capture and turn on Read the screen. Then I can tell you what’s on the window.'
+    )
   }
   if (options.quiet) {
     return reply(options.quietLabel ?? describeQuiet(options.quiet))
   }
-  if (!isMac || !helperReady()) {
-    return reply('Screen help needs the Mac helper with Accessibility.')
+  if (!helperReady()) {
+    return reply('Screen help needs the helper so it can see on-screen controls.')
   }
   return null
 }
@@ -46,7 +47,7 @@ async function pointAt(query: string, options: ScreenHelpOptions): Promise<ChatR
   }
   try {
     const raw = await helperRequest('ax.frames', {
-      excludeBundleIds: [...EXCLUDED_BUNDLE_IDS, ...(options.excludedApps ?? []).filter((entry) => entry.includes('.'))],
+      excludeBundleIds: [...EXCLUDED_BUNDLE_IDS, ...EXCLUDED_WIN_PROCESSES, ...(options.excludedApps ?? []).filter((entry) => entry.includes('.'))],
       maxFrames: 200
     })
     const result = parseAxFramesResult(raw)
@@ -67,7 +68,7 @@ async function pointAt(query: string, options: ScreenHelpOptions): Promise<ChatR
       const app = result.app ? ` in ${result.app}` : ''
       return reply(`I can’t see “${query}” on this window${app}.`)
     }
-    showGuidePointer(hit.label, hit.frame)
+    showGuidePointer(hit.label, hit.frame, 'arrow')
     return reply(`“${hit.label}” is here. I only pointed — click it yourself.`)
   } catch (err) {
     if (err instanceof ScreenRefused) return reply(err.message)

@@ -266,6 +266,7 @@ export function App({
   useEffect(() => window.ambient.quickAdd.onOpened(reset), [reset])
   useEffect(() => window.ambient.quickAdd.onShortcutAgain(toggleMic), [toggleMic])
   useEffect(() => window.ambient.quickAdd.onHold(onHold), [onHold])
+  useEffect(() => window.ambient.quickAdd.onListen(() => void startListening(false)), [startListening])
   useEffect(() => {
     inputRef.current?.focus()
   }, [])

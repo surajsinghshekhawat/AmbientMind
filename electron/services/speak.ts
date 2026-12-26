@@ -5,7 +5,7 @@ export async function speakReply(text: string): Promise<void> {
   const clipped = text.replace(/\s+/g, ' ').trim().slice(0, 280)
   if (!clipped || !helperReady()) return
   try {
-    await helperRequest('speech.say', { text: clipped }, { timeoutMs: 5_000 })
+    await helperRequest('speech.say', { text: clipped }, { timeoutMs: 30_000 })
   } catch (err) {
     console.warn('[speech] say failed:', (err as Error).message)
   }

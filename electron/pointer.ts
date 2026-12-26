@@ -2,19 +2,19 @@ import { join } from 'node:path'
 import { BrowserWindow, screen } from 'electron'
 import type { AxRect } from '@shared/helperProtocol'
 import type { GuidePointer } from '@shared/axFrames'
+import type { OverlayShape } from '@shared/overlayMarks'
 import { IPC } from '@shared/ipc'
 import { rendererDevUrl } from './devHooks'
 import { overlayWindowOptions, prepareOverlay } from './platform'
 
 /**
- * Guide mode highlights a control. Injecting a mouse press is out of scope
- * and forbidden.
+ * Guide mode draws on a control. Injecting a mouse press from Guide is
+ * forbidden; Drive may move the real cursor after the user asked.
  */
 export const GUIDE_CLICKS = false as const
 
 let pointerWindow: BrowserWindow | null = null
-let hideTimer: ReturnType<typeof setTimeout> | null = null
-const SHOW_MS = 8_000
+let marks: GuidePointer[] = []
 
 function loadPointer(win: BrowserWindow) {
   if (rendererDevUrl) {
@@ -75,18 +75,22 @@ function relativeToDisplay(frame: AxRect, origin: { x: number; y: number }): Gui
   }
 }
 
+function sendMarks(win: BrowserWindow) {
+  const payload = marks.length ? marks : null
+  const send = () => win.webContents.send(IPC.GuidePointer, payload)
+  if (win.webContents.isLoading()) win.webContents.once('did-finish-load', send)
+  else send()
+}
+
 export function hideGuidePointer() {
-  if (hideTimer) {
-    clearTimeout(hideTimer)
-    hideTimer = null
-  }
+  marks = []
   if (!pointerWindow || pointerWindow.isDestroyed()) return
   pointerWindow.webContents.send(IPC.GuidePointer, null)
   pointerWindow.hide()
 }
 
-/** Draws a ring and name over `frame` (screen coordinates). Never clicks it. */
-export function showGuidePointer(label: string, frame: AxRect) {
+/** Draws an arrow, ring, box, circle or highlight over `frame`. Never clicks it. */
+export function showGuidePointer(label: string, frame: AxRect, shape: OverlayShape = 'arrow') {
   void GUIDE_CLICKS
   const win = ensureWindow()
   const display = screen.getDisplayNearestPoint({
@@ -97,14 +101,12 @@ export function showGuidePointer(label: string, frame: AxRect) {
   win.setIgnoreMouseEvents(true, { forward: true })
   const target: GuidePointer = {
     label,
-    frame: relativeToDisplay(frame, display.bounds)
+    frame: relativeToDisplay(frame, display.bounds),
+    shape
   }
-  const send = () => win.webContents.send(IPC.GuidePointer, target)
-  if (win.webContents.isLoading()) win.webContents.once('did-finish-load', send)
-  else send()
+  marks = [...marks.filter((mark) => mark.label !== label || mark.shape !== shape), target]
+  sendMarks(win)
   win.showInactive()
-  if (hideTimer) clearTimeout(hideTimer)
-  hideTimer = setTimeout(() => hideGuidePointer(), SHOW_MS)
 }
 
 export function getPointerWindow() {

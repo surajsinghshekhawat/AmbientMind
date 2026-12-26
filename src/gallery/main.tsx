@@ -27,7 +27,16 @@ installMockAmbient({
     available: true,
     calendar: { enabled: true, access: 'granted', lastRun: new Date(Date.now() - 2 * 60_000).toISOString(), lastError: null, upcoming: 2 },
     reminders: { enabled: false, access: 'not-determined', lastRun: null, lastError: null, list: null, linked: 0 }
-  }
+  },
+  courses: [
+    {
+      id: 'course-cs50',
+      title: 'CS50x',
+      folder: '/Users/me/Courses/cs50',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    }
+  ]
 })
 
 createRoot(document.getElementById('root')!).render(

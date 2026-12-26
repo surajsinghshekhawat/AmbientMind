@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { isScreenCaptureIntent, parseVoiceCommand, routeVoice } from '../shared/voiceIntent'
+import { greetingReply, isScreenCaptureIntent, parseVoiceCommand, routeVoice } from '../shared/voiceIntent'
 
 test('recognises the phrasing from the product ask', () => {
   assert.equal(
@@ -13,7 +13,6 @@ test('recognises shorter screen-capture phrasings', () => {
   for (const phrase of [
     'add what is on my screen',
     "add what's on the screen",
-    "what's on my screen",
     'capture the screen',
     'capture my screen and set it for tomorrow',
     'make a task from my screen',
@@ -101,5 +100,22 @@ test('plain tasks still add, including finish-by wording', () => {
   assert.equal(routeVoice('buy milk tomorrow').kind, 'add')
   assert.equal(routeVoice('finish the vendor questionnaire by Thursday').kind, 'add')
   assert.equal(routeVoice('email Sarah the budget').kind, 'add')
-  assert.equal(routeVoice("what's on my screen").kind, 'screen-capture')
+  assert.equal(routeVoice("add what's on my screen").kind, 'screen-capture')
+  assert.equal(routeVoice("what's on my screen").kind, 'screen-help')
+  assert.equal(routeVoice("tell me what's on my screen").kind, 'screen-help')
+})
+
+test('unmatched talk goes to the model, not onto the task list', () => {
+  for (const phrase of ["that's dumb", 'I was just talking', "I didn't mean that"]) {
+    assert.equal(routeVoice(phrase).kind, 'chat', phrase)
+  }
+})
+
+test('greetings and ordinary questions are chat, not a new task', () => {
+  for (const phrase of ['Hi', 'hello', 'How are you?', 'thanks', 'What is a linked list?', 'what time is it']) {
+    assert.equal(routeVoice(phrase).kind, 'chat', phrase)
+  }
+  assert.equal(greetingReply('Hi'), 'Hi. What do you need?')
+  assert.equal(greetingReply('thanks'), "You're welcome.")
+  assert.equal(greetingReply('buy milk tomorrow'), null)
 })

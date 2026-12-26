@@ -44,28 +44,70 @@ enum LiveSpeech {
   }
 
   /// On-device reply. Off until the app asks; never streams audio anywhere.
-  static func say(_ params: [String: Any], _ reply: Reply) {
+  static func say(_ params: [String: Any], _ reply: @escaping Reply) {
     guard let text = params["text"] as? String else {
       return reply(.failure(HelperError("bad_request", "text is required")))
     }
     let clipped = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(280))
     if clipped.isEmpty { return reply(.success(["spoken": false])) }
-    DispatchQueue.main.async {
-      SpeechOut.speak(clipped)
+    Task { @MainActor in
+      await SpeechOut.speak(clipped)
+      reply(.success(["spoken": true]))
     }
-    reply(.success(["spoken": true]))
   }
 }
 
 /// Local voices only. Held so overlapping replies replace rather than stack.
-enum SpeechOut {
-  private static let synth = AVSpeechSynthesizer()
+/// `speech.say` waits until the utterance finishes, so the mic is not opened
+/// onto the app's own voice.
+@MainActor
+final class SpeechOut: NSObject, AVSpeechSynthesizerDelegate {
+  private static let shared = SpeechOut()
+  private let synth = AVSpeechSynthesizer()
+  private var finished: CheckedContinuation<Void, Never>?
+  private var speaking: AVSpeechUtterance?
 
-  static func speak(_ text: String) {
-    synth.stopSpeaking(at: .immediate)
-    let utterance = AVSpeechUtterance(string: text)
-    utterance.rate = AVSpeechUtteranceDefaultSpeechRate
-    synth.speak(utterance)
+  override init() {
+    super.init()
+    synth.delegate = self
+  }
+
+  static func speak(_ text: String) async {
+    await shared.speak(text)
+  }
+
+  private func speak(_ text: String) async {
+    if synth.isSpeaking || speaking != nil {
+      synth.stopSpeaking(at: .immediate)
+      speaking = nil
+      finishWait()
+    }
+    await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+      finished = continuation
+      let utterance = AVSpeechUtterance(string: text)
+      utterance.rate = AVSpeechUtteranceDefaultSpeechRate
+      speaking = utterance
+      synth.speak(utterance)
+    }
+  }
+
+  private func finishWait() {
+    finished?.resume()
+    finished = nil
+  }
+
+  private func finish(_ utterance: AVSpeechUtterance) {
+    guard speaking === utterance else { return }
+    speaking = nil
+    finishWait()
+  }
+
+  nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+    Task { @MainActor in self.finish(utterance) }
+  }
+
+  nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+    Task { @MainActor in self.finish(utterance) }
   }
 }
 

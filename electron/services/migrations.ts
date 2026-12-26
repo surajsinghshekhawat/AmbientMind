@@ -21,6 +21,7 @@ import startKit from '../../db/migrations/019_start_kit.sql?raw'
 import skipLog from '../../db/migrations/020_skip_log.sql?raw'
 import fileIndex from '../../db/migrations/021_file_index.sql?raw'
 import classroom from '../../db/migrations/022_classroom.sql?raw'
+import memory from '../../db/migrations/023_memory.sql?raw'
 
 /**
  * Order is the version. Append only; never edit a migration that has shipped.
@@ -49,7 +50,8 @@ const MIGRATIONS: string[] = [
   startKit,
   skipLog,
   fileIndex,
-  classroom
+  classroom,
+  memory
 ]
 
 /** The schema version a fully migrated database reports. */

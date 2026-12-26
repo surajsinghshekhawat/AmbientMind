@@ -8,6 +8,11 @@ import { recallDecisions } from './decisionStore'
 import { helpToChatReply, startFromQuery } from './session'
 import { listActive } from './taskStore'
 import { parseHelpQuery } from '@shared/session'
+import { parseScreenHelp } from '@shared/axFrames'
+import { parseCompanionIntent } from '@shared/intent'
+import { routeVoice } from '@shared/voiceIntent'
+import { dispatchVoice } from './voice'
+import { packForQuery } from './memoryStore'
 
 /**
  * What the user already settled about whatever they just asked about.
@@ -63,6 +68,8 @@ function toRequest(action: Exclude<ResolvedAction, { kind: 'failed' }>): ActionR
       return { kind: 'open_url', payload: { url: action.url }, reason }
     case 'open_path':
       return { kind: 'open_path', payload: { path: action.path }, reason }
+    case 'open_app':
+      return { kind: 'open_app', payload: { name: action.name, target: action.target }, reason }
   }
 }
 
@@ -95,12 +102,27 @@ export async function runChat(message: string, history: ChatTurn[], options: Cha
   if (parseHelpQuery(message)) {
     return helpToChatReply(await startFromQuery(message, listActive()))
   }
+  const routed = routeVoice(message)
+  if (
+    routed.kind === 'drive' ||
+    routed.kind === 'memory' ||
+    routed.kind === 'correct' ||
+    routed.kind === 'mail' ||
+    routed.kind === 'command' ||
+    parseCompanionIntent(message) ||
+    parseScreenHelp(message)
+  ) {
+    const driven = await dispatchVoice(message, options)
+    if (driven) return driven
+  }
+
+  const about = packForQuery(message, options.aboutMe ?? '')
 
   const plan = await planChat({
     message,
     history,
     userName: options.userName ?? 'the user',
-    ...(options.aboutMe ? { aboutMe: options.aboutMe } : {}),
+    ...(about ? { aboutMe: about } : {}),
     tasks: listActive(),
     rules: options.rules ?? [],
     decisionDigest: digestDecisions(message),

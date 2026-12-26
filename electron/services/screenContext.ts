@@ -7,6 +7,7 @@ import { formatPromptTime } from '@shared/promptTime'
 import {
   AX_ENOUGH_CHARS,
   EXCLUDED_BUNDLE_IDS,
+  EXCLUDED_WIN_PROCESSES,
   MIN_SCREEN_CHARS,
   denoiseOcr,
   focusedText,
@@ -17,7 +18,7 @@ import {
 import type { TaskPriority } from '@shared/types'
 import { SCREEN_TASK_SCHEMA, buildScreenTaskPrompt } from '../../prompts/screenTask'
 import { helperReady, helperRequest } from '../native/helper'
-import { accessStatus, isMac } from '../platform'
+import { accessStatus } from '../platform'
 import { appleTextBudget, chooseEngine, generate } from './ai'
 
 /**
@@ -122,11 +123,11 @@ export async function readScreenText(png: Buffer): Promise<string> {
 
 /** Accessibility of the front window only — no screenshot, no OCR. */
 export async function readAxText(excludedApps: readonly string[] = []): Promise<ScreenReading> {
-  if (!isMac || !helperReady()) {
-    throw new Error('Accessibility is not available on this Mac')
+  if (!helperReady()) {
+    throw new Error('Accessibility is not available')
   }
   const context = await helperRequest('context.focused', {
-    excludeBundleIds: [...EXCLUDED_BUNDLE_IDS, ...excludedApps.filter((entry) => entry.includes('.'))],
+    excludeBundleIds: [...EXCLUDED_BUNDLE_IDS, ...EXCLUDED_WIN_PROCESSES, ...excludedApps.filter((entry) => entry.includes('.'))],
     maxChars: 12_000
   })
   if (context.excluded) throw new ScreenRefused(context.app ?? 'this app')
@@ -144,10 +145,10 @@ export async function readAxText(excludedApps: readonly string[] = []): Promise<
 export async function readScreen(excludedApps: readonly string[] = []): Promise<ScreenReading> {
   let fallbackTitle = ''
   let axText = ''
-  if (isMac && helperReady()) {
+  if (helperReady()) {
     try {
       const context = await helperRequest('context.focused', {
-        excludeBundleIds: [...EXCLUDED_BUNDLE_IDS, ...excludedApps.filter((entry) => entry.includes('.'))],
+        excludeBundleIds: [...EXCLUDED_BUNDLE_IDS, ...EXCLUDED_WIN_PROCESSES, ...excludedApps.filter((entry) => entry.includes('.'))],
         maxChars: 12_000
       })
       if (context.excluded) throw new ScreenRefused(context.app ?? 'this app')

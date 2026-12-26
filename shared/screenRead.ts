@@ -19,6 +19,23 @@ export const EXCLUDED_BUNDLE_IDS = [
   'com.enpass.Enpass-Desktop'
 ]
 
+/** Windows process names (no .exe) whose windows are never read. */
+export const EXCLUDED_WIN_PROCESSES = [
+  '1password',
+  'bitwarden',
+  'keepass',
+  'keepassxc',
+  'lastpass',
+  'dashlane',
+  'enpass'
+]
+
+export function isExcludedWinProcess(name: string | null | undefined): boolean {
+  const key = (name ?? '').trim().toLowerCase().replace(/\.exe$/, '')
+  if (!key) return false
+  return EXCLUDED_WIN_PROCESSES.some((entry) => key === entry || key.includes(entry))
+}
+
 /** True when the user listed the app, by name or bundle id, case-insensitively. */
 export function userExcluded(
   excluded: readonly string[],

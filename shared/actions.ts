@@ -13,7 +13,11 @@ export const ACTION_KINDS = [
   'open_url',
   'calendar_block',
   'create_file',
-  'compose_email'
+  'compose_email',
+  'ui_press',
+  'ui_type',
+  'ui_scroll',
+  'open_app'
 ] as const
 
 export type ActionKind = (typeof ACTION_KINDS)[number]
@@ -30,7 +34,11 @@ export const KIND_RISK: Record<ActionKind, RiskTier> = {
   open_url: 'ask',
   calendar_block: 'ask',
   create_file: 'ask',
-  compose_email: 'ask'
+  compose_email: 'ask',
+  ui_press: 'ask',
+  ui_type: 'ask',
+  ui_scroll: 'auto',
+  open_app: 'ask'
 }
 
 export type ActionPayload = {
@@ -46,6 +54,10 @@ export type ActionPayload = {
   calendar_block: { title: string; start: string; durationMin: number; workspaceId?: string; stepId?: string }
   create_file: { path: string; content: string; workspaceId?: string }
   compose_email: { to: string | null; subject: string; body: string; url: string }
+  ui_press: { query: string; label: string; fingerprint: string }
+  ui_type: { query: string; text: string; label: string; fingerprint: string }
+  ui_scroll: { dy: number; fingerprint: string }
+  open_app: { name: string; target: string }
 }
 
 export type ActionRequest<K extends ActionKind = ActionKind> = {
@@ -134,6 +146,10 @@ export function previewLine(kind: ActionKind, payload: unknown): string {
     const to = typeof data.to === 'string' && data.to ? data.to : 'them'
     return `I will open a Gmail draft to ${to}`
   }
+  if (kind === 'ui_press' && typeof data.label === 'string') return `I will press “${data.label}”`
+  if (kind === 'ui_type' && typeof data.label === 'string') return `I will type into “${data.label}”`
+  if (kind === 'ui_scroll') return Number(data.dy) < 0 ? 'I will scroll up' : 'I will scroll down'
+  if (kind === 'open_app' && typeof data.name === 'string') return `I will open ${data.name}`
   if (kind === 'task_add' && typeof data.title === 'string') return `I will add “${data.title}”`
   if (typeof data.title === 'string') return `I will change “${data.title}”`
   return 'I will do that'
